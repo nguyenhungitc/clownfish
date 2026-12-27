@@ -36,5 +36,6 @@ int main(int argc, char** argv) {
     jq::embedded_net();  // takes the network the universal binary passed, and closes its descriptor
 #endif
     std::ios::sync_with_stdio(false);
+    std::cin.tie(nullptr);  // reading a command must not flush std::cout, which the search thread writes to under a lock
     return jq::uci_loop(argc, argv);
 }
