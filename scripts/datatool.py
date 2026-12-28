@@ -7,8 +7,8 @@
   datatool.py cat OUT IN...                 OUT = the records of IN... one after the other
   datatool.py stats FILE...                 records, games ended, result shares, score spread (one line)
 
-Scores of another engine are in its own units: pipeline.sh fits K on its scores (fit-k) and on Mixed's,
-and rescales them by K_mixed / K_ref, so that the data of both can be trained on together.
+Scores of another engine are in its own units: pipeline.sh fits K on its scores (fit-k) and on Clownfish's,
+and rescales them by K_clownfish / K_ref, so that the data of both can be trained on together.
 Only numpy is needed.
 """
 import shutil

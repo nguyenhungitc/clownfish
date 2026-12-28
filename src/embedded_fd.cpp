@@ -1,13 +1,13 @@
 /*
-  Mixed, a UCI mixed jieqi engine
-  Copyright (C) 2026 The Mixed developers (see AUTHORS file)
+  Clownfish, a UCI mixed jieqi engine
+  Copyright (C) 2026 The Clownfish developers (see AUTHORS file)
 
-  Mixed is free software: you can redistribute it and/or modify
+  Clownfish is free software: you can redistribute it and/or modify
   it under the terms of the GNU General Public License as published by
   the Free Software Foundation, either version 3 of the License, or
   (at your option) any later version.
 
-  Mixed is distributed in the hope that it will be useful,
+  Clownfish is distributed in the hope that it will be useful,
   but WITHOUT ANY WARRANTY; without even the implied warranty of
   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
   GNU General Public License for more details.
@@ -17,7 +17,7 @@
 */
 
 // embedded_net() of a build of a universal binary: the binary embeds the network once and passes it in a memfd
-// whose descriptor is in MIXED_UNIVERSAL_NET_FD (src/universal.cpp). The first call reads it and closes the
+// whose descriptor is in CLOWNFISH_UNIVERSAL_NET_FD (src/universal.cpp). The first call reads it and closes the
 // descriptor (main() calls it at startup).
 
 #include "embedded.h"

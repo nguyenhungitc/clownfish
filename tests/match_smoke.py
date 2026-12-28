@@ -3,7 +3,7 @@
 No void game, no illegal move, no loss on time, and the engine wins nearly every game. An engine that crashes loses its
 games; one that is killed from outside or does not start has no result; --resume continues only the same match.
 
-  python3 tests/match_smoke.py [--engine build/mixed] [--games 24]
+  python3 tests/match_smoke.py [--engine build/clownfish] [--games 24]
 """
 import argparse
 import json
@@ -14,15 +14,15 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 ap = argparse.ArgumentParser()
-ap.add_argument("--engine", default=str(ROOT / "build/mixed"))
+ap.add_argument("--engine", default=str(ROOT / "build/clownfish"))
 ap.add_argument("--games", type=int, default=24)
 args = ap.parse_args()
 engine = Path(args.engine).resolve()
 
-with tempfile.TemporaryDirectory(prefix="mixed-match-") as out:
+with tempfile.TemporaryDirectory(prefix="clownfish-match-") as out:
     for limit in (["--nodes", "1000"], ["--tc", "2+0.02"]):
         run = Path(out) / limit[0].strip("-")
-        subprocess.run([sys.executable, str(ROOT / "tools/match.py"), "--engine", f"mixed={engine}", "--engine", "random=random",
+        subprocess.run([sys.executable, str(ROOT / "tools/match.py"), "--engine", f"clownfish={engine}", "--engine", "random=random",
                         "--games", str(args.games), "--hash", "4", "--concurrency", "4", "--out", str(run), *limit],
                        check=True, stdout=subprocess.DEVNULL, timeout=300)
         s = json.loads((run / "summary.json").read_text())
@@ -46,7 +46,7 @@ def check(what, ok, r):
         sys.exit(r.stdout + r.stderr)
 
 
-with tempfile.TemporaryDirectory(prefix="mixed-match-") as d:
+with tempfile.TemporaryDirectory(prefix="clownfish-match-") as d:
     d = Path(d)
     for name, action in dict(crash="kill -SEGV $$", quits="exit 1", killed="kill -TERM $$").items():
         (d / name).write_text("#!/bin/sh\nwhile read -r line; do case $line in uci) echo uciok;; isready) echo readyok;; "

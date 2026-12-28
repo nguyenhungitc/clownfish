@@ -1,13 +1,13 @@
 /*
-  Mixed, a UCI mixed jieqi engine
-  Copyright (C) 2026 The Mixed developers (see AUTHORS file)
+  Clownfish, a UCI mixed jieqi engine
+  Copyright (C) 2026 The Clownfish developers (see AUTHORS file)
 
-  Mixed is free software: you can redistribute it and/or modify
+  Clownfish is free software: you can redistribute it and/or modify
   it under the terms of the GNU General Public License as published by
   the Free Software Foundation, either version 3 of the License, or
   (at your option) any later version.
 
-  Mixed is distributed in the hope that it will be useful,
+  Clownfish is distributed in the hope that it will be useful,
   but WITHOUT ANY WARRANTY; without even the implied warranty of
   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
   GNU General Public License for more details.
@@ -116,14 +116,14 @@ void run(const Slice& s, char** argv) {
     int fd = memfd_create(s.name, MFD_CLOEXEC | MFD_EXEC);
     if (fd < 0 && errno == EINVAL) fd = memfd_create(s.name, MFD_CLOEXEC);  // kernels before 6.3
     if (fd < 0) {
-        std::fprintf(stderr, "mixed: memfd_create failed (%s)\n", std::strerror(errno));
+        std::fprintf(stderr, "clownfish: memfd_create failed (%s)\n", std::strerror(errno));
         return;
     }
     for (const unsigned char* p = s.begin; p < s.end;) {
         const ssize_t n = write(fd, p, std::size_t(s.end - p));
         if (n <= 0) {
             if (n < 0 && errno == EINTR) continue;
-            std::fprintf(stderr, "mixed: cannot write the %s build (%s)\n", s.name, std::strerror(errno));
+            std::fprintf(stderr, "clownfish: cannot write the %s build (%s)\n", s.name, std::strerror(errno));
             close(fd);
             return;
         }
@@ -132,7 +132,7 @@ void run(const Slice& s, char** argv) {
     // The embedded network, once in the binary, goes to the build in a memfd it inherits (src/embedded_fd.cpp).
     int netFd = -1;
     if (const EmbeddedNet e = embedded_net(); e.size) {
-        netFd = memfd_create("mixed.nnue", 0);
+        netFd = memfd_create("clownfish.nnue", 0);
         bool ok = netFd >= 0;
         for (const uint8_t* p = e.data; ok && p < e.data + e.size;) {
             const ssize_t n = write(netFd, p, std::size_t(e.data + e.size - p));
@@ -148,24 +148,24 @@ void run(const Slice& s, char** argv) {
     const ssize_t n = readlink("/proc/self/exe", self, sizeof self - 1);
     if (n > 0) {
         self[n] = 0;
-        setenv("MIXED_UNIVERSAL_EXE", self, 1);
+        setenv("CLOWNFISH_UNIVERSAL_EXE", self, 1);
     }
     // By its /proc path first: tools that follow exec (Intel SDE, Pin) follow this one; then by the descriptor.
     char path[64];
     std::snprintf(path, sizeof path, "/proc/self/fd/%d", fd);
     execve(path, argv, environ);
     fexecve(fd, argv, environ);
-    std::fprintf(stderr, "mixed: cannot start the %s build (%s)\n", s.name, std::strerror(errno));
+    std::fprintf(stderr, "clownfish: cannot start the %s build (%s)\n", s.name, std::strerror(errno));
     close(fd);
     if (netFd >= 0) close(netFd);
     unsetenv(EMBEDDED_NET_FD_ENV);
-    unsetenv("MIXED_UNIVERSAL_EXE");
+    unsetenv("CLOWNFISH_UNIVERSAL_EXE");
 }
 
 }  // namespace
 
 void dispatch(char** argv) {
-    const char* want = std::getenv("MIXED_UNIVERSAL_ARCH");
+    const char* want = std::getenv("CLOWNFISH_UNIVERSAL_ARCH");
     if (want && !*want) want = nullptr;
     int best = -1;  // index in kSlices, -1 = the baseline
     for (int i = 0; i < kNumSlices; ++i)
@@ -184,17 +184,17 @@ void dispatch(char** argv) {
         for (int i = 0; i < kNumSlices; ++i)
             if (!std::strcmp(want, kSlices[i].name)) best = i;
         if (best == -2) {
-            std::fprintf(stderr, "mixed: no build %s in this binary (MIXED_UNIVERSAL_ARCH=list lists them)\n", want);
+            std::fprintf(stderr, "clownfish: no build %s in this binary (CLOWNFISH_UNIVERSAL_ARCH=list lists them)\n", want);
             std::exit(1);
         }
         if (!supported(want)) {
-            std::fprintf(stderr, "mixed: this CPU does not run the %s build\n", want);
+            std::fprintf(stderr, "clownfish: this CPU does not run the %s build\n", want);
             std::exit(1);
         }
     }
     if (best < 0) return;
     run(kSlices[best], argv);
-    std::fprintf(stderr, "mixed: running the %s build instead\n", kBaseline);
+    std::fprintf(stderr, "clownfish: running the %s build instead\n", kBaseline);
 }
 
 }  // namespace jq::universal

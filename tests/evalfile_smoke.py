@@ -3,8 +3,8 @@
 
   python3 tests/evalfile_smoke.py BIN [--net NET]
 
-In this order: the file EvalFile names (the default mixed.nnue: in the current directory, else next to the
-binary), then the network embedded in the binary (CMake MIXED_EMBED_NET) when EvalFile is empty, is the default
+In this order: the file EvalFile names (the default clownfish.nnue: in the current directory, else next to the
+binary), then the network embedded in the binary (CMake CLOWNFISH_EMBED_NET) when EvalFile is empty, is the default
 name and there is no such file, or names a file that cannot be loaded ("EvalFile load failed" is printed); without
 either, "ERROR: no network". With --net, the embedded network must be NET (same md5 of the decoded net). Runs a copy
 of BIN in a temporary directory. Python standard library only.
@@ -48,7 +48,7 @@ def main():
         home, cwd = tmp / "bin", tmp / "cwd"
         home.mkdir()
         cwd.mkdir()
-        exe = home / "mixed"
+        exe = home / "clownfish"
         shutil.copy2(args.binary, exe)
         testnet = tmp / "testnet.hnn"
         subprocess.run([sys.executable, str(ROOT / "tests/testnet.py"), str(testnet)], check=True, capture_output=True)
@@ -57,28 +57,28 @@ def main():
         _, out = run(exe, ["compiler"], cwd)
         embedded = "embedded network none" not in out
         print(f"embedded network: {'yes' if embedded else 'none'}")
-        fallback = "embedded network mixed.nnue loaded" if embedded else "ERROR: no network"
+        fallback = "embedded network clownfish.nnue loaded" if embedded else "ERROR: no network"
 
         def falls_back(lines):
             return any(line.startswith(fallback) for line in lines)
 
         lines, _ = run(exe, ["isready"], cwd)
-        check("startup, no mixed.nnue anywhere", len(lines) == 1 and falls_back(lines), lines)
+        check("startup, no clownfish.nnue anywhere", len(lines) == 1 and falls_back(lines), lines)
         if embedded and args.net:
             want, _ = run(exe, [f"setoption name EvalFile value {Path(args.net).resolve()}"], cwd)
             same = md5(lines[0]) is not None and md5(lines[0]) == md5(want[0])
             check(f"the embedded network is {args.net}", same, [lines[0], want[0]])
 
-        shutil.copy2(testnet, home / "mixed.nnue")
+        shutil.copy2(testnet, home / "clownfish.nnue")
         lines, _ = run(exe, ["isready"], cwd)
-        check("startup, mixed.nnue next to the binary",
-              lines == [l for l in lines if l.startswith(f"EvalFile loaded {home / 'mixed.nnue'} (")] and lines, lines)
-        (home / "mixed.nnue").unlink()
-        shutil.copy2(testnet, cwd / "mixed.nnue")
+        check("startup, clownfish.nnue next to the binary",
+              lines == [l for l in lines if l.startswith(f"EvalFile loaded {home / 'clownfish.nnue'} (")] and lines, lines)
+        (home / "clownfish.nnue").unlink()
+        shutil.copy2(testnet, cwd / "clownfish.nnue")
         lines, _ = run(exe, ["isready"], cwd)
-        check("startup, mixed.nnue in the current directory",
-              len(lines) == 1 and lines[0].startswith("EvalFile loaded mixed.nnue ("), lines)
-        (cwd / "mixed.nnue").unlink()
+        check("startup, clownfish.nnue in the current directory",
+              len(lines) == 1 and lines[0].startswith("EvalFile loaded clownfish.nnue ("), lines)
+        (cwd / "clownfish.nnue").unlink()
 
         lines, _ = run(exe, [f"setoption name EvalFile value {testnet}"], cwd)
         check("EvalFile names a network", len(lines) == 1 and lines[0].startswith(f"EvalFile loaded {testnet} ("), lines)

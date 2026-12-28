@@ -18,7 +18,7 @@ Threat features (threats.py, the JQT1THR1 trailer): one int8 row of Wt lanes per
 pieces and squares), added into the first Wt lanes of the accumulator. A net of a file that has them trains them; --threats
 WT adds them, as zero rows (the net starts as it was), to a net without them (--init, or a new net).
 
-  python3 train/train.py data/gen0*.bin --val-file data/val0.bin --init nets/mixed.nnue --wt 0 --ws 0.7 --wr 0.3 \
+  python3 train/train.py data/gen0*.bin --val-file data/val0.bin --init nets/clownfish.nnue --wt 0 --ws 0.7 --wr 0.3 \
       --epochs 10 --out runs/gen1
 
 Input pipeline options (non-stream mode):
@@ -31,7 +31,7 @@ Input pipeline options (non-stream mode):
 
 A new net from scratch (another width, king-bucket scheme or head), with a teacher net or without (--wt 0):
 
-  python3 train/train.py DATA.bin ... --val-file VAL.bin --teacher nets/mixed.nnue --width 512 --kb-scheme 3 \
+  python3 train/train.py DATA.bin ... --val-file VAL.bin --teacher nets/clownfish.nnue --width 512 --kb-scheme 3 \
       [--factor] [--l1 32 --l2 64 --sq2] --epochs 10 --out runs/hnn512s3
 
 --kb-scheme: 0 no king buckets, 1 three by king file, 2 two (king on the centre file or not) + mirror,
@@ -403,7 +403,7 @@ class HnnTeacher:
 def load_teacher(args, dev):
     if not args.teacher:
         assert args.wt == 0 and args.wt_end in (None, 0), \
-            "--teacher is required unless --wt 0 (and no --wt-end); e.g. --teacher nets/mixed.nnue"
+            "--teacher is required unless --wt 0 (and no --wt-end); e.g. --teacher nets/clownfish.nnue"
         print("no teacher (--wt 0)", flush=True)
         return None
     magic = open(args.teacher, "rb").read(8)

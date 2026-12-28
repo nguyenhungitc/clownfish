@@ -1,11 +1,11 @@
-# Contributing to Mixed
+# Contributing to Clownfish
 
-Welcome to the Mixed project! Mixed is a free UCI engine for **mixed jieqi**
+Welcome to the Clownfish project! Clownfish is a free UCI engine for **mixed jieqi**
 (揭棋, xiangqi with face-down pieces, those of both sides shuffled together). Our goal is simple: **luck is a skill too**.
 
 ## About this project (please read)
 
-Mixed was started by a Jieqi enthusiast who is **not a professional C++
+Clownfish was started by a Jieqi enthusiast who is **not a professional C++
 programmer** and who develops much of the code together with an AI assistant
 (Claude). That means:
 
@@ -23,7 +23,7 @@ programmer** and who develops much of the code together with an AI assistant
 
 - [Ways to help](#ways-to-help)
 - [Wanted list](#wanted-list)
-- [Building Mixed](#building-mixed)
+- [Building Clownfish](#building-clownfish)
 - [Reporting issues](#reporting-issues)
 - [Submitting pull requests](#submitting-pull-requests)
 - [Testing your change](#testing-your-change)
@@ -36,7 +36,7 @@ programmer** and who develops much of the code together with an AI assistant
 
 ### I love Jieqi, but I don't write code
 
-- **Play against Mixed** (with the local board, `python3 tools/play.py`, or
+- **Play against Clownfish** (with the local board, `python3 tools/play.py`, or
   in a GUI that supports Jieqi and the notation described in the
   [README](./README.md#uci-protocol)) and tell us where it plays badly: reveals
   it should not make, captures it should not take, endgames it misjudges. Send
@@ -60,7 +60,7 @@ programmer** and who develops much of the code together with an AI assistant
 
 ### I know AI, machine learning or NNUE
 
-Mixed needs a strong Jieqi network, and the network is where a lot of the
+Clownfish needs a strong Jieqi network, and the network is where a lot of the
 strength will come from. You can help with:
 
 - **Network training and data.** Self-play data generation (`selfplay`),
@@ -102,7 +102,7 @@ one so that we don't duplicate work.
 3. **Check `ChanceK`**, the scale at which chance outcomes are averaged,
    against the score scale of the current network (`scripts/datatool.py
    fit-k` on its self-play data), and report what you find.
-4. **A shared testing setup.** Mixed has a local, single-machine
+4. **A shared testing setup.** Clownfish has a local, single-machine
    [fishtest](./fishtest/README.md), but no distributed testing framework yet.
    A simple, reliable way for volunteers to donate CPU time to SPRT tests
    would speed up progress a lot.
@@ -115,7 +115,7 @@ one so that we don't duplicate work.
    `tools/match.py` (refereed, colour-swapped pairs on seeded deals), with
    clearly stated conditions (time control, hardware, network, deals).
 
-## Building Mixed
+## Building Clownfish
 
 See the [Compiling](./README.md#compiling) section of the README. In short:
 
@@ -126,25 +126,25 @@ cmake --build build -j4
 ```
 
 `sh scripts/net.sh` fetches the **mixed jieqi network** of the hidden ref
-`refs/assets/net` into `nets/mixed.nnue`, which the build embeds in the
-binary (CMake `MIXED_EMBED_NET`; without the file CMake warns and the binary
+`refs/assets/net` into `nets/clownfish.nnue`, which the build embeds in the
+binary (CMake `CLOWNFISH_EMBED_NET`; without the file CMake warns and the binary
 embeds none; none is published yet). The engine loads the file `EvalFile` names first (by default
-`mixed.nnue` in the working directory or next to the binary) and falls back
+`clownfish.nnue` in the working directory or next to the binary) and falls back
 on the embedded network (see [Network](./README.md#network)). Networks of other
 engines and xiangqi networks do not work; a jieqi network of the same format loads but plays badly.
 
 The default build is for the build machine (`-march=native`). The published
 binaries are universal binaries for Linux x86-64 and arm64
-(`-DMIXED_UNIVERSAL=ON`, see [Universal
+(`-DCLOWNFISH_UNIVERSAL=ON`, see [Universal
 binary](./README.md#universal-binary)): one build per instruction set, the
 best one chosen at startup. The network evaluator has kernels for AVX-512,
 AVX-VNNI, AVX2, SSE and NEON and must give the same values with every one of
 them: a change to `src/hnn/` or one that is specific to an instruction set
 should be checked with the builds it affects, e.g. with
-`python3 tests/universal_smoke.py build/mixed` on a universal binary (every
+`python3 tests/universal_smoke.py build/clownfish` on a universal binary (every
 build the CPU runs: perft, the bench signature, the network evaluator, the
-embedded network), with `MIXED_UNIVERSAL_ARCH=<build>`, or for builds the
-CPU lacks under Intel SDE (`sde64 -adl -- build/mixed ...`).
+embedded network), with `CLOWNFISH_UNIVERSAL_ARCH=<build>`, or for builds the
+CPU lacks under Intel SDE (`sde64 -adl -- build/clownfish ...`).
 `UNIVERSAL=1 bash tools/check_all.sh` also builds and checks a universal
 binary.
 
@@ -168,13 +168,13 @@ welcome in the issue tracker too.
 ## Submitting pull requests
 
 - **Functional changes** (search, evaluation, move generation) must be tested
-  against the current version of Mixed, with an SPRT test run with
+  against the current version of Clownfish, with an SPRT test run with
   [`tools/match.py`][match-link] or the local [fishtest](./fishtest/README.md).
   Include the test command, its results and the new bench signature in the
   pull request description. Any claim about the engine's strength must come
   with the match command and its records.
 - **Changes to move generation, to `Position` or to the referee** must pass
-  `mixed_difftest` and keep the perft counts (50, 2,488, 119,436).
+  `clownfish_difftest` and keep the perft counts (50, 2,488, 119,436).
 - **Non-functional changes** (refactoring, code style, documentation,
   translations) do not need to be tested for strength, but a change to the
   engine must keep the bench signature, and one that might impact performance
@@ -203,7 +203,7 @@ other settings), and checks:
 
 - the engine's moves, checks, chase threats, counters, FENs and the end of the
   game against the referee's at every position of 1,000 seeded random games
-  (`build/mixed_difftest N SEED`);
+  (`build/clownfish_difftest N SEED`);
 - perft 1 to 3 from the start position (50, 2,488 and 119,436);
 - the `bench` signatures: 317,560 nodes with the test network of
   `tests/testnet.py` (a fixed seeded net, independent of the published one),
@@ -219,7 +219,7 @@ other settings), and checks:
   reveals and captures of face-down pieces, short searches along them; most
   useful on a sanitizer build with `-DJQ_VERIFY_LEGAL` (the CI's), which checks
   the legality and check of every move against a full test;
-- the threat features (`build/mixed_threattest NET GAMES SEED`, with the
+- the threat features (`build/clownfish_threattest NET GAMES SEED`, with the
   threat test network): along random games, the engine's generator of a
   move's feature changes agrees with the reference one, the active features
   before a move changed by it are those after it, and the accumulator updated
@@ -235,7 +235,7 @@ It prints a summary and fails if any step fails. The bench signature by hand:
 
 ```
 python3 tests/testnet.py testnet.hnn
-printf 'setoption name EvalFile value %s\nbench\nquit\n' "$PWD/testnet.hnn" | build/mixed
+printf 'setoption name EvalFile value %s\nbench\nquit\n' "$PWD/testnet.hnn" | build/clownfish
 ```
 
 (`python3 tests/testnet.py testnet-threats.hnn --threats` for the second one.)
@@ -246,7 +246,7 @@ signature on purpose updates `BENCH_NODES` / `BENCH_NODES_THREATS` in
 
 Other useful checks when changing Jieqi-specific code:
 
-- Build with `-DMIXED_SANITIZE=ON` (AddressSanitizer and
+- Build with `-DCLOWNFISH_SANITIZE=ON` (AddressSanitizer and
   UndefinedBehaviorSanitizer, as the CI does) and run searches from positions
   with face-down pieces.
 - Compare the FEN printed by `d` for the same position reached through
@@ -258,9 +258,9 @@ Some files must stay in agreement:
 
 | What | Where | Checked by |
 |---|---|---|
-| The rules | `tools/native/` (the referee), `src/position.cpp` and `src/bitboard.*` | `mixed_difftest` |
-| The C interface | `tools/native/include/mixed/c_api.h` and `tools/jieqi/mixed.py` | the ABI version (1), checked on load: change it with the interface |
-| The deals | `tools/jieqi/mixed.py` (`deal`) | fixed seeds |
+| The rules | `tools/native/` (the referee), `src/position.cpp` and `src/bitboard.*` | `clownfish_difftest` |
+| The C interface | `tools/native/include/clownfish/c_api.h` and `tools/jieqi/clownfish.py` | the ABI version (1), checked on load: change it with the interface |
+| The deals | `tools/jieqi/clownfish.py` (`deal`) | fixed seeds |
 | The statistics | `tools/match.py` (`summarize`) and `tools/sprt.py` | |
 | The network file | `src/hnn/hnnue.cpp` (loader), `train/train.py` (export), `train/hnn_file.py` | `tests/train_smoke.py`, `tests/hnn_smoke.py` |
 | The threat features | `src/hnn/threats.cpp` (the engine), `train/threats.py` (the trainer and `train/hnn_ref.py`): the same features in the same index order | `tests/train_smoke.py` (`hnn_ref.py` against the engine), `tests/hnn_smoke.py`, `tests/threat_test.cpp` |
@@ -292,17 +292,17 @@ exceptions.
 
 ## Be kind
 
-Mixed is a hobby project run by volunteers across different countries and
+Clownfish is a hobby project run by volunteers across different countries and
 backgrounds. Please be patient and respectful: assume good intentions, give
 constructive feedback, and remember that every expert was once a beginner.
 
 ## License
 
-By contributing to Mixed, you agree that your contributions will be licensed
+By contributing to Clownfish, you agree that your contributions will be licensed
 under the GNU General Public License v3.0. See [Copying.txt](./Copying.txt) for
 more details.
 
-Thank you for contributing to Mixed and helping us make it even better!
+Thank you for contributing to Clownfish and helping us make it even better!
 
-[issue-tracker-link]: https://github.com/nguyenhungitc/mixed/issues
+[issue-tracker-link]: https://github.com/nguyenhungitc/clownfish/issues
 [match-link]: ./tools/match.py

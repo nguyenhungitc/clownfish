@@ -1,7 +1,7 @@
 #!/bin/sh
 
 # Publishes a network: points the hidden ref refs/assets/net of a remote to a
-# commit that holds only this file (named mixed.nnue), apart from the
+# commit that holds only this file (named clownfish.nnue), apart from the
 # history of the code. The ref is the only place of the network on the remote:
 # scripts/net.sh fetches it (CI, tools/check_all.sh, the release), fishtest
 # takes it as its default network, and a release (Actions > Release > Run
@@ -9,7 +9,7 @@
 #
 #   scripts/push_net.sh [file] [remote]
 #
-# file defaults to nets/mixed.nnue, remote to origin. The file must be a
+# file defaults to nets/clownfish.nnue, remote to origin. The file must be a
 # network the engine reads: an HNN net, raw (.hnn from train/train.py) or
 # compressed (tools/hnn/jqnz_tool z NET.hnn NET.nnue: a smaller file; for a net
 # with threat features jqnz_tool leb, which the engine decodes in about 0.1 s
@@ -22,9 +22,9 @@
 set -e
 
 root=$(cd "$(dirname "$0")/.." && pwd)
-file="${1:-$root/nets/mixed.nnue}"
+file="${1:-$root/nets/clownfish.nnue}"
 remote="${2:-origin}"
-ref="${MIXED_NET_REF:-refs/assets/net}"
+ref="${CLOWNFISH_NET_REF:-refs/assets/net}"
 
 m=$(head -c 8 "$file" 2> /dev/null | od -An -c | tr -d ' \n')
 case $m in
@@ -57,13 +57,13 @@ fetch_quiet() {
 
 # Nothing to do when the remote already has this network
 if fetch_quiet "$remote" "+$ref:$ref" &&
-  [ "$(git rev-parse "$ref:mixed.nnue" 2> /dev/null)" = "$blob" ]; then
+  [ "$(git rev-parse "$ref:clownfish.nnue" 2> /dev/null)" = "$blob" ]; then
   echo "$ref of $remote already holds this network ($blob)."
   exit 0
 fi
 
-tree=$(printf '100644 blob %s\tmixed.nnue\n' "$blob" | git mktree)
-commit=$(git commit-tree "$tree" -m "mixed.nnue" -m "sha256: $(sha256 "$file")")
+tree=$(printf '100644 blob %s\tclownfish.nnue\n' "$blob" | git mktree)
+commit=$(git commit-tree "$tree" -m "clownfish.nnue" -m "sha256: $(sha256 "$file")")
 
 git push --force "$remote" "$commit:$ref"
 git update-ref "$ref" "$commit"

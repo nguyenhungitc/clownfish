@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
-"""Checks a universal binary (CMake -DMIXED_UNIVERSAL=ON, src/universal.h):
+"""Checks a universal binary (CMake -DCLOWNFISH_UNIVERSAL=ON, src/universal.h):
 
   python3 tests/universal_smoke.py BIN
 
-- `MIXED_UNIVERSAL_ARCH=list` lists the builds, and the build the binary starts by itself (`compiler`) is the
+- `CLOWNFISH_UNIVERSAL_ARCH=list` lists the builds, and the build the binary starts by itself (`compiler`) is the
   one it marks as selected;
-- every build this CPU runs, forced with MIXED_UNIVERSAL_ARCH: perft 1 to 3 from the start (50, 2,488,
+- every build this CPU runs, forced with CLOWNFISH_UNIVERSAL_ARCH: perft 1 to 3 from the start (50, 2,488,
   119,436), the bench signatures with the test network and with the test network with threat features
   (tests/testnet.py [--threats]; BENCH_NODES and BENCH_NODES_THREATS of tools/check_all.sh) and the network
   evaluator against its reference values (tests/hnn_smoke.py);
 - every build gets the network embedded in the binary (passed through a memfd), the same one, and its bench with
   that network gives the same nodes as every other build's;
 - a build started from memory finds the network next to the binary: a copy of the binary with the test network
-  as mixed.nnue beside it, run from another directory, loads that file.
+  as clownfish.nnue beside it, run from another directory, loads that file.
 
 Builds this CPU does not run are listed as skipped. Python standard library only.
 """
@@ -29,9 +29,9 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def run(binary, commands, arch=None, cwd=None):
     env = dict(os.environ)
-    env.pop("MIXED_UNIVERSAL_ARCH", None)
+    env.pop("CLOWNFISH_UNIVERSAL_ARCH", None)
     if arch:
-        env["MIXED_UNIVERSAL_ARCH"] = arch
+        env["CLOWNFISH_UNIVERSAL_ARCH"] = arch
     p = subprocess.run([binary], input="".join(c + "\n" for c in commands) + "quit\n", capture_output=True,
                        text=True, env=env, cwd=cwd, timeout=600)
     return p.stdout + p.stderr
@@ -49,14 +49,14 @@ def main():
     check_all = (ROOT / "tools/check_all.sh").read_text()
     bench_nodes = re.search(r"^BENCH_NODES=(\d+)", check_all, re.M).group(1)
     bench_threats = re.search(r"^BENCH_NODES_THREATS=(\d+)", check_all, re.M).group(1)
-    env = dict(os.environ, MIXED_UNIVERSAL_ARCH="list")
+    env = dict(os.environ, CLOWNFISH_UNIVERSAL_ARCH="list")
     listing = subprocess.run([binary], capture_output=True, text=True, env=env, timeout=60).stdout
     print(listing, end="")
     rows = [line.split() for line in listing.splitlines()[1:] if line.strip()]
     builds = [(r[0], r[1] == "yes") for r in rows]
     selected = [r[0] for r in rows if r[-1] == "selected"]
     if not builds or len(selected) != 1:
-        sys.exit("universal_smoke: FAIL, no build list from MIXED_UNIVERSAL_ARCH=list")
+        sys.exit("universal_smoke: FAIL, no build list from CLOWNFISH_UNIVERSAL_ARCH=list")
     failures = []
     auto = build_of(run(binary, ["compiler"]))
     print(f"started by itself: {auto}")
@@ -85,11 +85,11 @@ def main():
             nodes = re.search(r"^Nodes searched: (\d+)", out, re.M)
             tout = run(binary, [f"setoption name EvalFile value {thrnet}", "bench"], arch=name)
             tnodes = re.search(r"^Nodes searched: (\d+)", tout, re.M)
-            env = dict(os.environ, MIXED_UNIVERSAL_ARCH=name)
+            env = dict(os.environ, CLOWNFISH_UNIVERSAL_ARCH=name)
             smoke = subprocess.run([sys.executable, str(ROOT / "tests/hnn_smoke.py"), binary], capture_output=True,
                                    text=True, env=env, timeout=600)
             net = "-"
-            if embedded:  # started where there is no mixed.nnue: the embedded network
+            if embedded:  # started where there is no clownfish.nnue: the embedded network
                 eout = run(binary, ["isready", "bench"], arch=name, cwd=empty)
                 m = re.search(r"^info string embedded network \S+ loaded .*md5 ([0-9a-f]{32})", eout, re.M)
                 b = re.search(r"^Nodes searched: (\d+)", eout, re.M)
@@ -108,10 +108,10 @@ def main():
         home, elsewhere = Path(tmp) / "bin", Path(tmp) / "cwd"
         home.mkdir()
         elsewhere.mkdir()
-        shutil.copy2(binary, home / "mixed")
-        shutil.copy2(testnet, home / "mixed.nnue")
-        out = run(str(home / "mixed"), ["isready"], cwd=elsewhere)
-        want = f"EvalFile loaded {home / 'mixed.nnue'} ("
+        shutil.copy2(binary, home / "clownfish")
+        shutil.copy2(testnet, home / "clownfish.nnue")
+        out = run(str(home / "clownfish"), ["isready"], cwd=elsewhere)
+        want = f"EvalFile loaded {home / 'clownfish.nnue'} ("
         print(f"network next to the binary: {'found' if want in out else 'NOT found'}")
         if want not in out:
             failures.append("the network next to the binary is not loaded: " + out.strip()[:300])

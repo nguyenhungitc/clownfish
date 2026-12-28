@@ -12,7 +12,7 @@
 - Fuzzing (--fuzz N, default 2000; seeded): mutated FENs, random move tokens and option values sent to one engine,
   each accepted position checked with perft 1; at the end perft 3 from the start must still be 119,436.
 
-Best run on a build with -DMIXED_SANITIZE=ON (the CI does): too many pieces of a kind used to overflow the move
+Best run on a build with -DCLOWNFISH_SANITIZE=ON (the CI does): too many pieces of a kind used to overflow the move
 lists, and a bad counter or option value to end the engine with an uncaught exception. No network is needed.
 Python standard library only.
 """

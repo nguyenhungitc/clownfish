@@ -1,13 +1,13 @@
 /*
-  Mixed, a UCI mixed jieqi engine
-  Copyright (C) 2026 The Mixed developers (see AUTHORS file)
+  Clownfish, a UCI mixed jieqi engine
+  Copyright (C) 2026 The Clownfish developers (see AUTHORS file)
 
-  Mixed is free software: you can redistribute it and/or modify
+  Clownfish is free software: you can redistribute it and/or modify
   it under the terms of the GNU General Public License as published by
   the Free Software Foundation, either version 3 of the License, or
   (at your option) any later version.
 
-  Mixed is distributed in the hope that it will be useful,
+  Clownfish is distributed in the hope that it will be useful,
   but WITHOUT ANY WARRANTY; without even the implied warranty of
   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
   GNU General Public License for more details.
@@ -16,7 +16,7 @@
   along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-// The universal binary (CMake option MIXED_UNIVERSAL; Linux x86-64 and arm64). It is the engine built for the
+// The universal binary (CMake option CLOWNFISH_UNIVERSAL; Linux x86-64 and arm64). It is the engine built for the
 // baseline of the architecture, plus the engine built for every higher instruction set, embedded as executables.
 // At startup dispatch() picks the highest build the CPU runs and executes it from memory (memfd_create, fexecve)
 // in the same process; when that build is the baseline, or when it cannot be started, the baseline runs here.
@@ -34,7 +34,7 @@ extern const Slice kSlices[];
 extern const int kNumSlices;
 extern const char* const kBaseline;  // the build of the binary itself
 
-// Runs the best build for the CPU, or the one named by MIXED_UNIVERSAL_ARCH (`list` lists them and exits).
+// Runs the best build for the CPU, or the one named by CLOWNFISH_UNIVERSAL_ARCH (`list` lists them and exits).
 // Returns only when the baseline is to run in this process.
 void dispatch(char** argv);
 

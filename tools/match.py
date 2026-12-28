@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Lean refereed match runner for Mixed development (mixed jieqi).
+"""Lean refereed match runner for Clownfish development (mixed jieqi).
 
-Referee: the project's native rules library (tools/native/mixed), which also writes what each side is told: reveals
+Referee: the project's native rules library (tools/native/clownfish), which also writes what each side is told: reveals
 are public; a captured face-down piece is shown to the capturer only.
-Truth: seeded hidden deals (jieqi.mixed.deal). Games are played in duplicate pairs (same deal, colours swapped).
+Truth: seeded hidden deals (jieqi.clownfish.deal). Games are played in duplicate pairs (same deal, colours swapped).
 
 Usage example:
-  python3 tools/match.py --engine new=build/mixed --engine old=/path/to/other/mixed:Threads=1 \
+  python3 tools/match.py --engine new=build/clownfish --engine old=/path/to/other/clownfish:Threads=1 \
       --games 200 --movetime 200 --concurrency 4 --out runs/test1
 
 An engine is name=path[:Option=value,...] or name=random (uniformly random legal moves). Options that start with '@'
@@ -30,7 +30,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if "jieqi" not in sys.modules:  # the referee's Python side, tools/jieqi (next to this file)
     sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from jieqi.mixed import MixedGame, MixedRules, Verdict, Viewer, deal  # noqa: E402
+from jieqi.clownfish import ClownfishGame, ClownfishRules, Verdict, Viewer, deal  # noqa: E402
 
 START_FEN = "xxxxkxxxx/9/1x5x1/x1x1x1x1x/9/9/X1X1X1X1X/1X5X1/9/XXXXKXXXX w R2A2C2P5N2B2r2a2c2p5n2b2 0 1 0 0"
 RED, BLACK = Viewer.RED, Viewer.BLACK
@@ -55,7 +55,7 @@ class Engine:
         self.send("isready")
         seen = []
         self.wait_for("readyok", 30, seen)
-        # A network that was named and not loaded (Mixed then falls back on its embedded one): no game.
+        # A network that was named and not loaded (Clownfish then falls back on its embedded one): no game.
         failed = [line for line in seen if "EvalFile load failed" in line]
         if failed:
             self.close()
@@ -240,7 +240,7 @@ def play_game(rules, truth, red_spec, black_spec, go_args, hash_mb, threads, mov
                     own_go[color] = f"{limit} {harness[limit]}"
                     own_timeout[color] = int(harness[limit]) / 1000 * 3 + 5 if limit == "movetime" else 600
             ponders[color] = bool(int(harness["ponder"])) if "ponder" in harness else ponder
-        with MixedGame(rules) as game:
+        with ClownfishGame(rules) as game:
             while True:
                 state = game.state()
                 side = RED if state.red_to_move else BLACK
@@ -404,7 +404,7 @@ def main():
     if not out.is_absolute():
         out = ROOT / out
     out.mkdir(parents=True, exist_ok=True)
-    rules = MixedRules()
+    rules = ClownfishRules()
     npairs = (args.games + 1) // 2
     rng = random.Random(args.seed)
     seeds = [rng.getrandbits(63) for _ in range(npairs)]

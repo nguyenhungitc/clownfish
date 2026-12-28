@@ -1,4 +1,4 @@
-# Mixed: an engine for mixed jieqi
+# Clownfish: an engine for mixed jieqi
 
 The rules of mixed jieqi and the design of the engine. Steps 1 to 4 of the roadmap are done.
 
@@ -29,7 +29,7 @@ To run it again: `python3 docs/rules_reference.py --perft`.
 
 | Field | Meaning |
 |---|---|
-| `variant`, `name` | Variant and case name (`mixed/12` is case 12 of the rules) |
+| `name` | The case: `12` is case 12 of the rules |
 | `fen` | Starting position; the start position if absent |
 | `moves`, `times` | The moves, repeated `times` times. The game must not end before the last move |
 | `rejected` | The last move must be refused |
@@ -68,6 +68,6 @@ Steps 1–3 are enough for a playable bot. Only from step 4 on is a lot of compu
 ## Still to be decided
 
 - **Where the network lives.** Decided: under the ref `refs/assets/net` of this repository. `scripts/net.sh` asks no other
-  repository. The best network is also in git, `nets/mixed.nnue`, which the build embeds in the engine.
+  repository. The best network is also in git, `nets/clownfish.nnue`, which the build embeds in the engine.
 - **CI** runs on the branch `pro`, which is also the branch name here; the `BENCH_NODES` signatures and the perft numbers in
   `tools/check_all.sh` have to be updated.

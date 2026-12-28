@@ -5,7 +5,7 @@ same file, computed by the evaluator's original implementation. Then the same wi
 JQT1THR1 trailer of 64 lanes; reference values of train/hnn_ref.py). With --print the values are printed instead of
 checked.
 
-    python3 tests/hnn_smoke.py build/mixed
+    python3 tests/hnn_smoke.py build/clownfish
 """
 import os
 import struct

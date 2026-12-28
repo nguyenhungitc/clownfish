@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Smoke test of the trainer (train/train.py) on the CPU: the path that makes the next network.
 
-  python3 tests/train_smoke.py BUILD/mixed [--jqnz BUILD/jqnz_tool] [--require]
+  python3 tests/train_smoke.py BUILD/clownfish [--jqnz BUILD/jqnz_tool] [--require]
 
 1. The test network (tests/testnet.py) and the test network with threat features (--threats) are read as float
    weights (train.py --init NET) and exported again: each file must come back byte for byte, also from its

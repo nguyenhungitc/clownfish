@@ -1,13 +1,13 @@
 /*
-  Mixed, a UCI mixed jieqi engine
-  Copyright (C) 2026 The Mixed developers (see AUTHORS file)
+  Clownfish, a UCI mixed jieqi engine
+  Copyright (C) 2026 The Clownfish developers (see AUTHORS file)
 
-  Mixed is free software: you can redistribute it and/or modify
+  Clownfish is free software: you can redistribute it and/or modify
   it under the terms of the GNU General Public License as published by
   the Free Software Foundation, either version 3 of the License, or
   (at your option) any later version.
 
-  Mixed is distributed in the hope that it will be useful,
+  Clownfish is distributed in the hope that it will be useful,
   but WITHOUT ANY WARRANTY; without even the implied warranty of
   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
   GNU General Public License for more details.
@@ -691,7 +691,7 @@ int g_chaseRule = 1;
 
 namespace {
 // ---- Perpetual-chase classification -------------------------------------------------------------
-// The definition is that of jieqi (the referee has its own implementation, tools/native/mixed/chase.cpp). It works on
+// The definition is that of jieqi (the referee has its own implementation, tools/native/clownfish/chase.cpp). It works on
 // a board of public positional types: a face-down piece acts as a face-up piece of its start-square
 // role (so a dark advisor or elephant roams freely here, unlike in ordinary move generation).
 using Mask = std::bitset<NUM_SQ>;

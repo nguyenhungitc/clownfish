@@ -1,7 +1,7 @@
-# Mixed contains code from other projects, whose authors keep their copyright
+# Clownfish contains code from other projects, whose authors keep their copyright
 # on the code they wrote:
 #
-# - Maskfish, the jieqi engine of which Mixed is the version for mixed jieqi;
+# - Maskfish, the jieqi engine of which Clownfish is the version for mixed jieqi;
 # - jqe, from which the engine (src/), the referee (tools/native/, tools/jieqi/),
 #   the tools and the record reading of the trainer (train/records.py) are
 #   derived;
@@ -15,18 +15,18 @@
 #   features of the network, attacker and victim pairs added into the
 #   accumulator, src/hnn/threats.h, src/hnn/threats.cpp).
 #
-#   Copyright (C) 2026 The Mixed authors
+#   Copyright (C) 2026 The Clownfish authors
 #   Copyright (C) 2026 The Maskfish authors
 #   Copyright (C) 2026 Devin O'Keefe (jqe)
 #   Copyright (C) The AB-JChess authors
 #   Copyright (C) 2004-2023 The Pikafish developers
 #   Copyright (C) 2004-2025 The Stockfish developers
 #
-# Mixed is released under the GNU General Public License, version 3 or later
+# Clownfish is released under the GNU General Public License, version 3 or later
 # (see Copying.txt), as are AB-JChess, Pikafish and Stockfish. jqe is released
 # under the MIT License, whose notice is reproduced at the end of this file.
 #
-# Mixed also follows other projects, without containing their code:
+# Clownfish also follows other projects, without containing their code:
 #
 # - the rules are those of Jieqi as played on the Tiantian app, with the
 #   conventions of Pikafish's Jieqi branch where the published rules are
@@ -41,8 +41,8 @@
 #   network names; tools/sprt.py uses the same generalized SPRT;
 # - tests/reprosearch.py follows Stockfish's tests/reprosearch.sh.
 
-# Authors of Mixed
-the Mixed authors (https://github.com/nguyenhungitc/mixed)
+# Authors of Clownfish
+the Clownfish authors (https://github.com/nguyenhungitc/clownfish)
 
 # Authors of Maskfish
 the Maskfish authors (https://github.com/nguyenhungitc/maskfish)

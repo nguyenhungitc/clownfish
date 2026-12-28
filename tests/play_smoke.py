@@ -4,8 +4,8 @@ legal human moves, check what the browser is told at every step, stop the server
 
   python3 tests/play_smoke.py [GAMES=2] [PORT=8791] [--engine BIN]
 
---engine is passed to tools/play.py (default there: the newest bin/mixed-v*, else build/mixed); the referee's
-library is taken from $MIXED_NATIVE_LIBRARY, else build/lib.
+--engine is passed to tools/play.py (default there: the newest bin/clownfish-v*, else build/clownfish); the referee's
+library is taken from $CLOWNFISH_NATIVE_LIBRARY, else build/lib.
 """
 import json
 import random
@@ -26,12 +26,12 @@ if "--engine" in argv:
 games = int(argv[0]) if len(argv) > 0 else 2
 port = int(argv[1]) if len(argv) > 1 else 8791
 base = f"http://127.0.0.1:{port}"
-records = Path(tempfile.mkdtemp(prefix="mixed-play-")) / "games.jsonl"
+records = Path(tempfile.mkdtemp(prefix="clownfish-play-")) / "games.jsonl"
 srv = subprocess.Popen([sys.executable, str(ROOT / "tools/play.py"), "--port", str(port), "--records", str(records), *engine],
                        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
 first = srv.stdout.readline().strip()
 print(first)
-if not first.startswith("Mixed board"):  # the server did not start (no engine, net or referee library)
+if not first.startswith("Clownfish board"):  # the server did not start (no engine, net or referee library)
     srv.wait(timeout=10)
     records.parent.rmdir()
     sys.exit(f"play_smoke: tools/play.py did not start: {first or 'exit ' + str(srv.returncode)}")
@@ -45,7 +45,7 @@ def get(path):
 def post(path, data, header=True, host=None):
     h = {"Content-Type": "application/json"}
     if header:
-        h["X-Mixed"] = "1"
+        h["X-Clownfish"] = "1"
     if host:
         h["Host"] = host
     req = urllib.request.Request(base + path, data=json.dumps(data).encode(), headers=h)
@@ -74,7 +74,7 @@ try:
     check(code == 200 and b'<svg id="board"' in page, f"page served ({len(page)} bytes)")
     s = state()
     check(s.get("none") is True and "defaults" in s, "no game yet: defaults offered")
-    check(post("/api/new", {"human": "red"}, header=False)[0] == 403, "POST without the X-Mixed header is refused")
+    check(post("/api/new", {"human": "red"}, header=False)[0] == 403, "POST without the X-Clownfish header is refused")
     check(post("/api/new", {"human": "red"}, host="evil.example")[0] == 403, "foreign Host header is refused")
     check(post("/api/new", {"human": "green"})[0] == 400, "bad configuration is refused")
     rng = random.Random(5)

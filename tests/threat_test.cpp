@@ -1,13 +1,13 @@
 /*
-  Mixed, a UCI mixed jieqi engine
-  Copyright (C) 2026 The Mixed developers (see AUTHORS file)
+  Clownfish, a UCI mixed jieqi engine
+  Copyright (C) 2026 The Clownfish developers (see AUTHORS file)
 
-  Mixed is free software: you can redistribute it and/or modify
+  Clownfish is free software: you can redistribute it and/or modify
   it under the terms of the GNU General Public License as published by
   the Free Software Foundation, either version 3 of the License, or
   (at your option) any later version.
 
-  Mixed is distributed in the hope that it will be useful,
+  Clownfish is distributed in the hope that it will be useful,
   but WITHOUT ANY WARRANTY; without even the implied warranty of
   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
   GNU General Public License for more details.
@@ -26,7 +26,7 @@
 //  - the accumulator updated move by move (make_delta, update; a king that changes bucket refreshes that side) equals
 //    a full computation (refresh_nocache) and gives the same evaluation, at every ply.
 //
-//   mixed_threattest NET [GAMES] [SEED]      NET: a net with threat features (tests/testnet.py --threats)
+//   clownfish_threattest NET [GAMES] [SEED]      NET: a net with threat features (tests/testnet.py --threats)
 #include "hnn/hnnue.h"
 #include "hnn/threats.h"
 #include "position.h"
@@ -67,7 +67,7 @@ bool same_acc(const hnn::Acc& a, const hnn::Acc& b) {
 
 int main(int argc, char** argv) {
     if (argc < 2) {
-        std::printf("usage: mixed_threattest NET [GAMES] [SEED]\n");
+        std::printf("usage: clownfish_threattest NET [GAMES] [SEED]\n");
         return 2;
     }
     const int games = argc > 2 ? std::atoi(argv[2]) : 200;

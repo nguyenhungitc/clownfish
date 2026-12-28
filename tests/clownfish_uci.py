@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The engine through UCI against docs/: python3 tests/mixed_uci.py BIN
+"""The engine through UCI against docs/: python3 tests/clownfish_uci.py BIN
 
 - every case of docs/test_cases.json and every sample game: after each move the engine's fen (`d`) and legal moves
   (`moves`) are those of docs/rules_reference.py, which decides when anything disagrees; refused moves are refused;
@@ -47,7 +47,7 @@ class Engine:
         lines = []
         while (line := self.p.stdout.readline().rstrip("\n")) != "readyok":
             if not line and self.p.poll() is not None:
-                sys.exit(f"mixed_uci: the engine ended after {commands}")
+                sys.exit(f"clownfish_uci: the engine ended after {commands}")
             lines.append(line)
         return lines
 
@@ -57,7 +57,7 @@ class Engine:
         score = None
         while not (line := self.p.stdout.readline()).startswith("bestmove"):
             if not line:
-                sys.exit("mixed_uci: the engine ended during a search")
+                sys.exit("clownfish_uci: the engine ended during a search")
             if m := re.search(r" score (\w+ -?\d+) ", line):
                 score = m[1]
         return line.split()[1], score
@@ -69,7 +69,7 @@ def names(moves):
 
 def line(engine, fen, moves, rejected=False):
     """None, or what is wrong. The game may go on after its end in the engine: only the ends are left out."""
-    game = ref.Game("mixed", fen)
+    game = ref.Game(fen)
     start = "startpos" if fen is None else f"fen {fen}"
     out = engine.ask(f"position {start}")
     if any(OUT_OF_PALACE in l for l in out):
@@ -107,7 +107,7 @@ def line(engine, fen, moves, rejected=False):
 def main():
     engine, failures, total, left_out = Engine(sys.argv[1]), [], 0, []
     for case in json.loads((ROOT / "docs/test_cases.json").read_text(encoding="utf-8")):
-        if case["variant"] != "mixed" or case.get("kind", "line") != "line":
+        if case.get("kind", "line") != "line":
             continue
         total += 1
         why = line(engine, case.get("fen"), case["moves"].split() * case.get("times", 1), "rejected" in case)
@@ -118,8 +118,6 @@ def main():
     games = 0
     for i, text in enumerate((ROOT / "docs/sample_games.jsonl").read_text(encoding="utf-8").splitlines(), 1):
         game = json.loads(text)
-        if game["variant"] != "mixed":
-            continue
         games += 1
         if why := line(engine, game["start"], game["moves"].split()):
             failures.append(f"sample game {i}: {why}")
@@ -132,7 +130,7 @@ def main():
         if any("bad fen" in l for l in out):
             failures.append(f"{what}: {out}")
             continue
-        legal = names(ref.Game("mixed", fen).legal_moves())
+        legal = names(ref.Game(fen).legal_moves())
         best, got = engine.search(depth)
         ok = best in (answers.split() if answers else legal) and best in legal and (score is None or got == score)
         print(f"{'ok  ' if ok else 'FAIL'} {what}: {best} {got}")
@@ -148,7 +146,7 @@ def main():
         failures.append(f"exit code {engine.p.returncode}")
     for why in failures[:20]:
         print("FAIL", why)
-    print(f"mixed_uci: {len(failures)} failures")
+    print(f"clownfish_uci: {len(failures)} failures")
     return 1 if failures else 0
 
 

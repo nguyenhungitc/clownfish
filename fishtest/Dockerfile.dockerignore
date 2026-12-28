@@ -6,7 +6,6 @@
 !tools/jieqi/
 !tools/match.py
 !tools/sprt.py
-!nets/mixed.nnue
 fishtest/data/
 **/__pycache__/
 **/*.pyc

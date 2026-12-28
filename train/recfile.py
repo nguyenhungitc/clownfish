@@ -19,8 +19,8 @@ A file of another variant, another version, or without a header (the 112-byte re
 import os
 import struct
 
-MAGIC, VERSION, SIZE, MIXED = b"JQRECORD", 2, 118, 1
-HEADER = struct.pack("<8sHHB", MAGIC, VERSION, SIZE, MIXED).ljust(SIZE, b"\0")
+MAGIC, VERSION, SIZE, CLOWNFISH = b"JQRECORD", 2, 118, 1
+HEADER = struct.pack("<8sHHB", MAGIC, VERSION, SIZE, CLOWNFISH).ljust(SIZE, b"\0")
 FIELDS = [("board", "u1", (90,)), ("stm", "u1"), ("pool", "i1", (2, 7)), ("score", "<i2"), ("result", "i1"), ("flags", "u1"),
           ("ply", "<u2"), ("move", "<u2"), ("quiet", "u1"), ("own_quiet", "u1", (2,)), ("king_home", "i1", (2,))]  # np.dtype
 _RECORD = struct.Struct("<90sB14bhbBHHB2B2b")

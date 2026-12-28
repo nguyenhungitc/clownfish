@@ -71,10 +71,10 @@ jobs:
         run: python -m pip install --quiet numpy torch --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple
       - name: Build
         run: |
-          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DMIXED_NATIVE=OFF
-          cmake --build build -j"$(nproc)" --target mixed jqnz_tool
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCLOWNFISH_NATIVE=OFF
+          cmake --build build -j"$(nproc)" --target clownfish jqnz_tool
       - name: Train
-        run: python tests/train_smoke.py build/mixed --jqnz build/jqnz_tool --require
+        run: python tests/train_smoke.py build/clownfish --jqnz build/jqnz_tool --require
 
   sanitizers:
     name: ASan and UBSan
@@ -85,12 +85,12 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: Network
-        run: sh scripts/net.sh --require || python3 tests/testnet.py nets/mixed.nnue  # none published yet: the test network
+        run: sh scripts/net.sh --require || python3 tests/testnet.py nets/clownfish.nnue  # none published yet: the test network
       - name: Build
         run: |
-          cmake -S . -B build -DMIXED_SANITIZE=ON -DMIXED_NATIVE=OFF \
+          cmake -S . -B build -DCLOWNFISH_SANITIZE=ON -DCLOWNFISH_NATIVE=OFF \
             -DCMAKE_CXX_FLAGS="-march=x86-64-v3 -DJQ_VERIFY_LEGAL"
-          cmake --build build -j"$(nproc)" --target mixed mixed_difftest mixed_threattest
+          cmake --build build -j"$(nproc)" --target clownfish clownfish_difftest clownfish_threattest
       # Not `bench`: its fourth position is a malformed FEN (17 red pieces) that
       # set_fen leaves half-parsed, and the search of it reads an empty history
       # (a known defect the bench signature rests on). The searches here start
@@ -98,7 +98,7 @@ jobs:
       - name: Search, one thread then two
         shell: bash
         run: |
-          net="$PWD/nets/mixed.nnue"
+          net="$PWD/nets/clownfish.nnue"
           for threads in 1 2; do
             {
               printf 'setoption name EvalFile value %s\nsetoption name Threads value %s\n' "$net" "$threads"
@@ -107,32 +107,32 @@ jobs:
               printf 'position startpos moves a3a4P i6i5r h0g2P h9g7a b0c2N c6c5a c3c4P e6e5n\ngo depth 9\n'
               sleep 25
               echo quit
-            } | build/mixed > search.log 2>&1 || { cat search.log; exit 1; }
+            } | build/clownfish > search.log 2>&1 || { cat search.log; exit 1; }
             ! grep -E "runtime error|AddressSanitizer" search.log
             [ "$(grep -c bestmove search.log)" = 2 ] || { cat search.log; exit 1; }
             grep bestmove search.log
           done
       - name: Perft (JQ_VERIFY_LEGAL checks every move)
         run: |
-          out=$(printf 'position startpos\nperft 4\nquit\n' | build/mixed 2>&1)
+          out=$(printf 'position startpos\nperft 4\nquit\n' | build/clownfish 2>&1)
           echo "$out" | grep '^perft'
           echo "$out" | grep -q '^perft 4 5722898 '
       - name: Random games (reveals, captures of face-down pieces, searches)
-        run: python3 tests/random_games.py build/mixed --games 12 --nodes 20000 --seed "${{ github.run_number }}"
+        run: python3 tests/random_games.py build/clownfish --games 12 --nodes 20000 --seed "${{ github.run_number }}"
       - name: Invalid input (with fuzzing)
-        run: python3 tests/invalid_input.py build/mixed --fuzz 20000 --seed "${{ github.run_number }}"
+        run: python3 tests/invalid_input.py build/clownfish --fuzz 20000 --seed "${{ github.run_number }}"
       - name: Reproducible search
-        run: python3 tests/reprosearch.py build/mixed --evalfile "$PWD/nets/mixed.nnue" --steps 12
+        run: python3 tests/reprosearch.py build/clownfish --evalfile "$PWD/nets/clownfish.nnue" --steps 12
       - name: Network evaluator
-        run: python3 tests/hnn_smoke.py build/mixed
+        run: python3 tests/hnn_smoke.py build/clownfish
       - name: Threat features and their incremental update
         run: |
           python3 tests/testnet.py testnet-threats.hnn --threats
-          build/mixed_threattest testnet-threats.hnn 200 "${{ github.run_number }}"
+          build/clownfish_threattest testnet-threats.hnn 200 "${{ github.run_number }}"
       - name: Pondering
-        run: python3 tests/ponder_smoke.py build/mixed "$PWD/nets/mixed.nnue"
+        run: python3 tests/ponder_smoke.py build/clownfish "$PWD/nets/clownfish.nnue"
       - name: Differential test
-        run: build/mixed_difftest 200 "${{ github.run_number }}"
+        run: build/clownfish_difftest 200 "${{ github.run_number }}"
 
   universal:
     name: Universal binary (${{ matrix.arch }})
@@ -147,21 +147,21 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: Network (embedded in the binary)
-        run: sh scripts/net.sh --require || python3 tests/testnet.py nets/mixed.nnue  # none published yet: the test network
+        run: sh scripts/net.sh --require || python3 tests/testnet.py nets/clownfish.nnue  # none published yet: the test network
       - name: Build
         run: |
-          cmake -S . -B build -DMIXED_UNIVERSAL=ON -DCMAKE_EXE_LINKER_FLAGS="-static-libstdc++ -static-libgcc"
-          cmake --build build -j"$(nproc)" --target mixed mixed_difftest
+          cmake -S . -B build -DCLOWNFISH_UNIVERSAL=ON -DCMAKE_EXE_LINKER_FLAGS="-static-libstdc++ -static-libgcc"
+          cmake --build build -j"$(nproc)" --target clownfish clownfish_difftest
       - name: Every build this CPU runs
-        run: python3 tests/universal_smoke.py build/mixed
+        run: python3 tests/universal_smoke.py build/clownfish
       - name: Which network is loaded
-        run: python3 tests/evalfile_smoke.py build/mixed --net nets/mixed.nnue
+        run: python3 tests/evalfile_smoke.py build/clownfish --net nets/clownfish.nnue
       - name: Invalid input
-        run: python3 tests/invalid_input.py build/mixed
+        run: python3 tests/invalid_input.py build/clownfish
       - name: Reproducible search
-        run: python3 tests/reprosearch.py build/mixed
+        run: python3 tests/reprosearch.py build/clownfish
       - name: Differential test (baseline core)
-        run: build/mixed_difftest 200 "${{ github.run_number }}"
+        run: build/clownfish_difftest 200 "${{ github.run_number }}"
 
   python:
     name: Python code

@@ -356,7 +356,7 @@ def create_app(settings: dict) -> Flask:
         if not p.exists():
             abort(404)
         return send_file(p.resolve(), mimetype="text/plain", as_attachment=True,
-                         download_name=f"mixed-test-{rid}-games.txt")
+                         download_name=f"clownfish-test-{rid}-games.txt")
 
     # ------------------------------------------------------------ new test
 
@@ -563,7 +563,7 @@ def create_app(settings: dict) -> Flask:
         f.save(tmp)
         if not B.is_network(tmp):
             tmp.unlink(missing_ok=True)
-            flash("This is not a Mixed network (an HNN net: JQHNNUE1, JQHNNL01, JQHNNZ01).")
+            flash("This is not a Clownfish network (an HNN net: JQHNNUE1, JQHNNL01, JQHNNZ01).")
             return redirect(url_for("nets"))
         if name is None:
             data = tmp.read_bytes()

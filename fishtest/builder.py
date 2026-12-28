@@ -18,7 +18,7 @@ import tarfile
 import threading
 from pathlib import Path
 
-NET_NAME = "mixed.nnue"       # the default network: mixed.nnue of the hidden ref refs/assets/net
+NET_NAME = "clownfish.nnue"  # the default network: clownfish.nnue of the hidden ref refs/assets/net
 # Networks the engine reads (EvalFile): HNN nets, raw (.hnn) or compressed (.nnue)
 NET_MAGICS = (b"JQHNNUE1", b"JQHNNL01", b"JQHNNZ01")
 NET_SUFFIXES = (".hnn", ".nnue")
@@ -177,9 +177,9 @@ def is_network(path: Path) -> bool:
 
 
 # The default network is only in the hidden ref refs/assets/net of the
-# repository (a commit holding only mixed.nnue, published by
+# repository (a commit holding only clownfish.nnue, published by
 # scripts/push_net.sh).
-DEFAULT_NET_REPO = "https://github.com/nguyenhungitc/mixed"  # its network is for mixed jieqi
+DEFAULT_NET_REPO = "https://github.com/nguyenhungitc/clownfish"  # its network is for mixed jieqi
 NET_REF = "refs/assets/net"
 
 
@@ -194,8 +194,8 @@ def net_repo(url: str | None) -> str:
 
 def fetch_default_net(repo: Repo, nets_dir: Path, url: str | None = None,
                       replace: bool = False) -> Path:
-    """Fetches mixed.nnue of the ref refs/assets/net of the repository url (by
-    default the one of Mixed) as nets_dir/mixed.nnue."""
+    """Fetches clownfish.nnue of the ref refs/assets/net of the repository url (by
+    default the one of Clownfish) as nets_dir/clownfish.nnue."""
     dest = Path(nets_dir) / NET_NAME
     if is_network(dest) and not replace:
         return dest
@@ -215,7 +215,7 @@ def fetch_default_net(repo: Repo, nets_dir: Path, url: str | None = None,
 
 
 def checkout_net(nets_dir: Path) -> bool:
-    """Copies nets/mixed.nnue of this checkout as the default network, when it is there."""
+    """Copies nets/clownfish.nnue of this checkout as the default network, when it is there."""
     src = Path(__file__).resolve().parent.parent / "nets" / NET_NAME
     if not is_network(src):
         return False
@@ -224,20 +224,20 @@ def checkout_net(nets_dir: Path) -> bool:
 
 
 def binary_name() -> str:
-    return "mixed.exe" if os.name == "nt" else "mixed"
+    return "clownfish.exe" if os.name == "nt" else "clownfish"
 
 
 def cmake_args(arch: str, options: str) -> list[str]:
     """-D arguments of a build: the architecture, then the options of the test
-    (NAME=value items, e.g. MIXED_LTO=ON), given to CMake as -DNAME=value."""
+    (NAME=value items, e.g. CLOWNFISH_LTO=ON), given to CMake as -DNAME=value."""
     arch = check_arch(arch)
     out = ["-DCMAKE_BUILD_TYPE=Release"]
     if arch == "native":
-        out.append("-DMIXED_NATIVE=ON")
+        out.append("-DCLOWNFISH_NATIVE=ON")
     elif arch == "portable":
-        out.append("-DMIXED_NATIVE=OFF")
+        out.append("-DCLOWNFISH_NATIVE=OFF")
     else:
-        out += ["-DMIXED_NATIVE=OFF", f"-DCMAKE_CXX_FLAGS=-march={arch}"]
+        out += ["-DCLOWNFISH_NATIVE=OFF", f"-DCMAKE_CXX_FLAGS=-march={arch}"]
     for a in shlex.split(options or ""):
         if not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*=[A-Za-z0-9_.+-]*", a):
             raise BuildError(f"bad build option {a!r}: expected NAME=value")
@@ -270,7 +270,7 @@ def build(repo: Repo, sha: str, make_args: str, arch: str, jobs: int, builds_dir
             raise BuildError("no CMakeLists.txt and src/ at the root or in engine/ of this commit")
         bdir = tmp / "build"
         for cmd in (["cmake", "-S", str(src_root), "-B", str(bdir), *args],
-                    ["cmake", "--build", str(bdir), f"-j{jobs}", "--target", "mixed"]):
+                    ["cmake", "--build", str(bdir), f"-j{jobs}", "--target", "clownfish"]):
             log(f"$ {' '.join(cmd)}\n")
             r = subprocess.run(cmd, capture_output=True, text=True, timeout=3600)
             output = (r.stdout + r.stderr).strip().splitlines()
@@ -289,28 +289,28 @@ def build(repo: Repo, sha: str, make_args: str, arch: str, jobs: int, builds_dir
 
 def referee_library(data_dir: Path) -> Path:
     """The referee's shared library (tools/native of this checkout): the
-    one named by $MIXED_NATIVE_LIBRARY, else build/lib of the repository,
+    one named by $CLOWNFISH_NATIVE_LIBRARY, else build/lib of the repository,
     else one compiled into data_dir/referee (once). Sets
-    $MIXED_NATIVE_LIBRARY, which the game processes inherit."""
+    $CLOWNFISH_NATIVE_LIBRARY, which the game processes inherit."""
     root = Path(__file__).resolve().parent.parent
-    env = os.environ.get("MIXED_NATIVE_LIBRARY")
-    for cand in ([Path(env)] if env else []) + [root / "build/lib/libmixed_rules.so",
-                                                 root / "build/lib/libmixed_rules.dylib"]:
+    env = os.environ.get("CLOWNFISH_NATIVE_LIBRARY")
+    for cand in ([Path(env)] if env else []) + [root / "build/lib/libclownfish_rules.so",
+                                                 root / "build/lib/libclownfish_rules.dylib"]:
         if cand.is_file():
-            os.environ["MIXED_NATIVE_LIBRARY"] = str(cand)
+            os.environ["CLOWNFISH_NATIVE_LIBRARY"] = str(cand)
             return cand
     nat = root / "tools" / "native"
-    out = Path(data_dir) / "referee" / ("libmixed_rules.dylib" if sys.platform == "darwin" else "libmixed_rules.so")
-    srcs = sorted((nat / "mixed").glob("*.cpp"))
-    newest = max(p.stat().st_mtime for p in [*srcs, *(nat / "include/mixed").iterdir()])
+    out = Path(data_dir) / "referee" / ("libclownfish_rules.dylib" if sys.platform == "darwin" else "libclownfish_rules.so")
+    srcs = sorted((nat / "clownfish").glob("*.cpp"))
+    newest = max(p.stat().st_mtime for p in [*srcs, *(nat / "include/clownfish").iterdir()])
     if not out.is_file() or out.stat().st_mtime < newest:
         out.parent.mkdir(parents=True, exist_ok=True)
-        cmd = [os.environ.get("CXX", "g++"), "-std=c++20", "-O2", "-fPIC", "-shared", "-DMIXED_BUILD_DLL",
+        cmd = [os.environ.get("CXX", "g++"), "-std=c++20", "-O2", "-fPIC", "-shared", "-DCLOWNFISH_BUILD_DLL",
                f"-I{nat / 'include'}", *map(str, srcs), "-o", str(out)]
         r = subprocess.run(cmd, capture_output=True, text=True, timeout=600)
         if r.returncode != 0:
             raise BuildError("cannot build the referee library:\n" + (r.stdout + r.stderr)[-3000:])
-    os.environ["MIXED_NATIVE_LIBRARY"] = str(out)
+    os.environ["CLOWNFISH_NATIVE_LIBRARY"] = str(out)
     return out
 
 

@@ -1,15 +1,15 @@
-# Mixed - *luck is a skill too*
+# Clownfish - *luck is a skill too*
 
-Mixed is a free UCI engine for **mixed jieqi**. Jieqi (揭棋) is a xiangqi
+Clownfish is a free UCI engine for **mixed jieqi**. Jieqi (揭棋) is a xiangqi
 variant in which all pieces except the kings start face down, shuffled, and are
 revealed when they first move; in mixed jieqi the 30 face-down pieces of both
 sides are shuffled together: a piece belongs to the side of its colour once it
 is revealed, whoever moved it. [AUTHORS](AUTHORS) names the projects it is
 derived from.
 
-> **Under construction.** The engine's rules, FEN and UCI are those of mixed
+> **Under construction.** The engine's rules, FEN and UCI are those of clownfish
 > jieqi ([`docs/`](docs/README.md) has the rules and the roadmap). Its best
-> network so far is [`nets/mixed.nnue`](nets/mixed.nnue), which the build embeds
+> network so far is [`nets/clownfish.nnue`](nets/clownfish.nnue), which the build embeds
 > in the engine.
 
 It is written in C++20 and has:
@@ -25,7 +25,7 @@ It is written in C++20 and has:
 * an independent rules referee (`tools/native/`), which judges every game of a
   match and against which the engine's rules are tested.
 
-Mixed speaks UCI, with a FEN and move notation for face-down pieces (see
+Clownfish speaks UCI, with a FEN and move notation for face-down pieces (see
 [UCI protocol](#uci-protocol)). It needs a GUI or another program that
 knows the rules and tells the engine which piece was revealed after each
 reveal; the repository has a [local board](#playing-against-it) in the
@@ -54,16 +54,16 @@ much larger: 91,521 × Wt bytes more, 11.7 MB for Wt = 128. `jqnz_tool z`
 at every load; `jqnz_tool leb` (`JQHNNL01`) keeps the trailer as it is and
 decodes in about 0.1 s.
 
-The official network, `mixed.nnue`, is published as the single file of the
+The official network, `clownfish.nnue`, is published as the single file of the
 hidden git ref `refs/assets/net` of this repository (by
 `scripts/push_net.sh`), apart from the history of the code.
-`scripts/net.sh` fetches it to `nets/mixed.nnue` (the copy in git,
+`scripts/net.sh` fetches it to `nets/clownfish.nnue` (the copy in git,
 replaced when the ref holds another network; networks trained for jieqi do not
 fit this engine), where the checks, the tools, fishtest, the build (which
 embeds it) and the release archive take it:
 
 ```sh
-sh scripts/net.sh                       # nets/mixed.nnue from refs/assets/net
+sh scripts/net.sh                       # nets/clownfish.nnue from refs/assets/net
 sh scripts/push_net.sh path/to/net      # publish another network as refs/assets/net
 build/jqnz_tool z best.hnn best.nnue    # a trained .hnn packed into the compressed form
 build/jqnz_tool leb best.hnn best.nnue  # the same for a net with threat features (fast to decode)
@@ -71,10 +71,10 @@ build/jqnz_tool leb best.hnn best.nnue  # the same for a net with threat feature
 
 The engine loads its network in this order:
 
-1. The file `EvalFile` names: by default `mixed.nnue` in the current
+1. The file `EvalFile` names: by default `clownfish.nnue` in the current
    directory, or else in the engine's own directory (where the release archive
    puts it); a relative path is looked for the same way.
-2. The network embedded in the binary (CMake `MIXED_EMBED_NET`, below; the
+2. The network embedded in the binary (CMake `CLOWNFISH_EMBED_NET`, below; the
    published binaries embed the published network), when `EvalFile` is empty,
    is the default name and no such file exists, or names a file that cannot be
    loaded. In the last case the engine first prints `info string EvalFile load
@@ -87,7 +87,7 @@ The network of the default `EvalFile` is loaded at the first command that
 needs a network (`isready`, `go`, `eval`, `bench`, ...), not at startup, so a
 GUI or a match tool that sets `EvalFile` first does not decode the default one
 for nothing. The first `isready` says which network was loaded (`EvalFile
-loaded <path> (...)` or `embedded network mixed.nnue loaded (...)`, with the
+loaded <path> (...)` or `embedded network clownfish.nnue loaded (...)`, with the
 md5 of the decoded network), and so does every `setoption name EvalFile`. `compiler` says
 whether a network is embedded and its size. The `selfplay` command's `evalfile`
 does not fall back: a file it cannot load is an error.
@@ -122,8 +122,8 @@ The rules are those of [`docs/rules.md`](docs/rules.md); in short:
 * Reveals are public; a face-down piece that is captured is shown only to the
   side that captured it.
 
-The referee ([`tools/native/mixed/`](tools/native/mixed/)) implements these
-rules independently; `mixed_difftest` compares the engine's moves, safety,
+The referee ([`tools/native/clownfish/`](tools/native/clownfish/)) implements these
+rules independently; `clownfish_difftest` compares the engine's moves, safety,
 checks, chase threats, counters and results with it.
 
 ## UCI protocol
@@ -233,7 +233,7 @@ out`); when none of them is legal the engine does not search and answers
 | --- | --- | --- |
 | `Hash` | `64` | Transposition table size in MB (1 to 16384) |
 | `Threads` | `1` | Search threads (Lazy SMP, 1 to 256) |
-| `EvalFile` | `mixed.nnue` | The network file; `<empty>` (or a file that cannot be loaded) for the embedded network (see [Network](#network)) |
+| `EvalFile` | `clownfish.nnue` | The network file; `<empty>` (or a file that cannot be loaded) for the embedded network (see [Network](#network)) |
 | `Clear Hash` | | Clears the transposition table and the search histories |
 | `MultiPV` | `1` | Number of lines searched and reported |
 | `Ponder` | `false` | `bestmove` names a move to ponder on; off, `go ponder` is a plain `go` |
@@ -271,7 +271,7 @@ string bad value <value> for option <name>`.
   [Training](#training)).
 
 Arguments on the command line run one command and exit, as in
-`build/mixed perft 3`.
+`build/clownfish perft 3`.
 
 ## Compiling
 
@@ -282,22 +282,22 @@ cmake -S . -B build
 cmake --build build -j4
 ```
 
-This builds the engine (`build/mixed`), the differential test
-(`build/mixed_difftest`) and the referee's library
-(`build/lib/libmixed_rules.so`), which `tools/match.py` and `tools/play.py`
-load from there (or from `$MIXED_NATIVE_LIBRARY`); the target `jqnz_tool`
+This builds the engine (`build/clownfish`), the differential test
+(`build/clownfish_difftest`) and the referee's library
+(`build/lib/libclownfish_rules.so`), which `tools/match.py` and `tools/play.py`
+load from there (or from `$CLOWNFISH_NATIVE_LIBRARY`); the target `jqnz_tool`
 (`--target jqnz_tool`) builds the network packer.
 
 | CMake option | Default | |
 | --- | --- | --- |
 | `CMAKE_BUILD_TYPE` | `Release` | `-O3` |
-| `MIXED_NATIVE` | `ON` | `-march=native`; `OFF` gives a portable build (the same evaluations, slower) |
-| `MIXED_SANITIZE` | `OFF` | AddressSanitizer and UndefinedBehaviorSanitizer |
-| `MIXED_LTO` | `OFF` | link-time optimisation (it measured no faster here) |
-| `MIXED_PEXT` | `OFF` | gathers a file's occupancy on the bitboards with PEXT instead of a multiply (the same search; for CPUs where PEXT is fast) |
-| `MIXED_UNIVERSAL` | `OFF` | a universal binary (below; Linux x86-64 and arm64) |
-| `MIXED_EMBED_NET` | `ON` | embed the network `MIXED_NET_FILE` in the binary, if that file exists |
-| `MIXED_NET_FILE` | `nets/mixed.nnue` | the network to embed (`sh scripts/net.sh` fetches the published one there) |
+| `CLOWNFISH_NATIVE` | `ON` | `-march=native`; `OFF` gives a portable build (the same evaluations, slower) |
+| `CLOWNFISH_SANITIZE` | `OFF` | AddressSanitizer and UndefinedBehaviorSanitizer |
+| `CLOWNFISH_LTO` | `OFF` | link-time optimisation (it measured no faster here) |
+| `CLOWNFISH_PEXT` | `OFF` | gathers a file's occupancy on the bitboards with PEXT instead of a multiply (the same search; for CPUs where PEXT is fast) |
+| `CLOWNFISH_UNIVERSAL` | `OFF` | a universal binary (below; Linux x86-64 and arm64) |
+| `CLOWNFISH_EMBED_NET` | `ON` | embed the network `CLOWNFISH_NET_FILE` in the binary, if that file exists |
+| `CLOWNFISH_NET_FILE` | `nets/clownfish.nnue` | the network to embed (`sh scripts/net.sh` fetches the published one there) |
 
 The network to embed is looked for when CMake configures: fetch it with
 `sh scripts/net.sh` first (or run `cmake` again after), otherwise CMake warns
@@ -309,8 +309,8 @@ that the embedded network is `NET`.
 ### Universal binary
 
 ```sh
-cmake -S . -B build -DMIXED_UNIVERSAL=ON
-cmake --build build -j4 --target mixed
+cmake -S . -B build -DCLOWNFISH_UNIVERSAL=ON
+cmake --build build -j4 --target clownfish
 ```
 
 builds one binary that runs on every Linux x86-64 or arm64 CPU at the speed of
@@ -329,27 +329,27 @@ in it; at startup it runs the highest build the CPU supports (from memory,
   build the CPU runs: perft, the bench signatures, the network evaluator, the
   embedded network, and that the network next to the binary is found.
 * The network is embedded once, in the binary, which hands it to the build it
-  starts through an inherited memfd (`MIXED_UNIVERSAL_NET_FD`).
+  starts through an inherited memfd (`CLOWNFISH_UNIVERSAL_NET_FD`).
 * The builds the CPU lacks can be checked under Intel SDE (`sde64 -adl --
   BIN` runs the `x86-64-avxvnni` build, `-icx` the `x86-64-avx512icl` one,
   ...): the binary starts its build through `/proc/self/fd`, which SDE
   follows.
-* `compiler` prints the build that runs. `MIXED_UNIVERSAL_ARCH=list` in the
+* `compiler` prints the build that runs. `CLOWNFISH_UNIVERSAL_ARCH=list` in the
   environment lists the builds and the one this CPU gets;
-  `MIXED_UNIVERSAL_ARCH=<build>` forces one (the CPU must support it), e.g.
+  `CLOWNFISH_UNIVERSAL_ARCH=<build>` forces one (the CPU must support it), e.g.
   to compare them on one machine.
 * When a build cannot be started from memory (a kernel or a sandbox that
   forbids it), the binary says so on stderr and runs its baseline build.
 * Every build is compiled separately (`build/universal/`), so the build takes
   about as many times longer as there are builds. It does not go with
-  `MIXED_SANITIZE` or a `-march` in `CMAKE_CXX_FLAGS`;
+  `CLOWNFISH_SANITIZE` or a `-march` in `CMAKE_CXX_FLAGS`;
   `-DCMAKE_EXE_LINKER_FLAGS="-static-libstdc++ -static-libgcc"` links the C++
   runtime statically, as the published binaries do.
 
 The release archives (`scripts/package_binary.sh`, made by the GitHub
-workflows from `pro`), `mixed-ubuntu-x86-64-universal.tar` and
-`mixed-ubuntu-arm64-universal.tar`, hold the universal binary (with the
-published network embedded), the same network as `mixed.nnue`, this README,
+workflows from `pro`), `clownfish-ubuntu-x86-64-universal.tar` and
+`clownfish-ubuntu-arm64-universal.tar`, hold the universal binary (with the
+published network embedded), the same network as `clownfish.nnue`, this README,
 AUTHORS and the licence.
 
 ## Search and evaluation
@@ -424,20 +424,20 @@ the urn unchanged, and moving one is a chance node with up to twelve outcomes.
 trains on TrainRecords, the records of the engine's `selfplay` command
 (`src/selfplay.cpp`; `train/recfile.py` describes the file), and writes `best.hnn` and
 `last.hnn` with their `.pt` states. `--init` takes a net file, such as the
-published `mixed.nnue`, and continues from its weights exactly (with its
+published `clownfish.nnue`, and continues from its weights exactly (with its
 width, king buckets, head and threat features), so the next network starts
 from the current one:
 
 ```sh
-printf 'selfplay evalfile nets/mixed.nnue games 20000 nodes 5000 threads 8 out data/gen0.bin\nquit\n' | build/mixed
-printf 'selfplay evalfile nets/mixed.nnue games 500 nodes 5000 threads 8 seed 7 out data/val0.bin\nquit\n' | build/mixed
-python3 train/train.py data/gen0.bin --val-file data/val0.bin --init nets/mixed.nnue \
+printf 'selfplay evalfile nets/clownfish.nnue games 20000 nodes 5000 threads 8 out data/gen0.bin\nquit\n' | build/clownfish
+printf 'selfplay evalfile nets/clownfish.nnue games 500 nodes 5000 threads 8 seed 7 out data/val0.bin\nquit\n' | build/clownfish
+python3 train/train.py data/gen0.bin --val-file data/val0.bin --init nets/clownfish.nnue \
     --wt 0 --ws 0.7 --wr 0.3 --epochs 10 --out runs/gen1
 ```
 
 * The first network is made without `--init`, from games that the hand-written
   evaluation plays (`selfplay` without `evalfile`, in a build with
-  `-DMIXED_EMBED_NET=OFF`).
+  `-DCLOWNFISH_EMBED_NET=OFF`).
 * A record file starts with a header that names the variant and the version of
   the format; files of another kind, such as records of jieqi games, are
   refused. `tests/record_test.py` replays the records with the referee.
@@ -474,7 +474,7 @@ python3 tools/play.py            # then open http://localhost:8765
 A local board in the browser (`tools/play.py` and `tools/play.html`, Python
 standard library only). The server listens on 127.0.0.1 and talks to one
 local engine process; it connects to nothing else. Options: `--port`,
-`--engine` (default `build/mixed`, or the newest `bin/mixed-v*` if there
+`--engine` (default `build/clownfish`, or the newest `bin/clownfish-v*` if there
 is one), `--net`, and `--threads` and `--hash` as defaults for the new-game
 dialog.
 
@@ -518,20 +518,20 @@ dialog.
 
 See the [Contributing Guide](./CONTRIBUTING.md). Changes to the search or
 evaluation should be validated by testing against the current version of
-Mixed, e.g. with the local [fishtest](fishtest/README.md) or
+Clownfish, e.g. with the local [fishtest](fishtest/README.md) or
 `tools/match.py`; any claim about the engine's strength must give the match
 command and its records.
 
 `bash tools/check_all.sh` checks a clean clone: the engine's rules against the
-referee (`mixed_difftest`), perft, the `bench` signatures (317,560 nodes with
+referee (`clownfish_difftest`), perft, the `bench` signatures (317,560 nodes with
 the test network of `tests/testnet.py`, 242,115 with its threat features), the
-network evaluator, the threat features (`mixed_threattest`), pondering, the
+network evaluator, the threat features (`clownfish_threattest`), pondering, the
 referee's library, the local board and the trainer. A change that is meant to
 keep the search as it is must keep the bench signatures.
 
 ## Terms of use
 
-Mixed is free and distributed under the
+Clownfish is free and distributed under the
 [**GNU General Public License version 3**](./Copying.txt) (GPL v3), or any
 later version. Its authors, and the authors and licences of the projects it
 contains code from, are in [AUTHORS](AUTHORS). To cite it, see [CITATION.cff](CITATION.cff).
@@ -542,7 +542,7 @@ available for download from your website, selling it (either by itself or as
 part of some bigger software package), or using it as the starting point for
 a software project of your own.
 
-The only real limitation is that whenever you distribute Mixed in some way,
+The only real limitation is that whenever you distribute Clownfish in some way,
 you MUST always include the license and the full source code (or a pointer to
 where the source code can be found) to generate the exact binary you are
 distributing. If you make any changes to the source code, these changes must

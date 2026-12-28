@@ -1,17 +1,17 @@
-# Local fishtest for Mixed in a container.
+# Local fishtest for Clownfish in a container.
 #
 # Built from the root of the repository (the games are played by tools/match.py
 # with the referee of tools/native and tools/jieqi):
 #
-#     docker build -f fishtest/Dockerfile -t mixed-fishtest .
-#     docker run -d -p 6543:6543 -v fishtest-data:/data mixed-fishtest
+#     docker build -f fishtest/Dockerfile -t clownfish-fishtest .
+#     docker run -d -p 6543:6543 -v fishtest-data:/data clownfish-fishtest
 #
 # The engines are compiled inside the container when a test starts (git, cmake
 # and g++ are included), with -march=native by default: the builds match the
 # CPU of the machine running the container. The referee's library is built into
 # the image (/app/build/lib). Everything else is kept in /data (database, git
 # cache, builds, networks, games). Options of fishtest.py can be appended, e.g.
-# `docker run ... mixed-fishtest --concurrency 15 --spsa`; most of them can also
+# `docker run ... clownfish-fishtest --concurrency 15 --spsa`; most of them can also
 # be changed later on the Settings page.
 #
 # The container does not run as root but as the user fishtest (uid 1000), the
@@ -36,15 +36,14 @@ RUN pip install --no-cache-dir -r fishtest/requirements.txt
 
 COPY tools/native/ tools/native/
 RUN mkdir -p build/lib \
-    && g++ -std=c++20 -O2 -fPIC -shared -DMIXED_BUILD_DLL -Itools/native/include \
-       tools/native/mixed/*.cpp -o build/lib/libmixed_rules.so
+    && g++ -std=c++20 -O2 -fPIC -shared -DCLOWNFISH_BUILD_DLL -Itools/native/include \
+       tools/native/clownfish/*.cpp -o build/lib/libclownfish_rules.so
 COPY tools/jieqi/ tools/jieqi/
 COPY tools/match.py tools/sprt.py tools/
-COPY nets/mixed.nnue nets/
 COPY fishtest/ fishtest/
 
 ENV PYTHONUNBUFFERED=1
-ENV MIXED_NATIVE_LIBRARY=/app/build/lib/libmixed_rules.so
+ENV CLOWNFISH_NATIVE_LIBRARY=/app/build/lib/libclownfish_rules.so
 USER fishtest
 VOLUME /data
 EXPOSE 6543

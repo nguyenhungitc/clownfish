@@ -9,22 +9,22 @@
 #   bash tools/check_all.sh
 #
 # It needs CMake 3.20 or later, a C++20 compiler and Python 3.11 or later, and git to fetch the network of
-# refs/assets/net (an existing nets/mixed.nnue is kept when the ref cannot be fetched).
+# refs/assets/net (an existing nets/clownfish.nnue is kept when the ref cannot be fetched).
 # Settings (environment variables):
 #   JOBS=4            parallel build jobs
 #   NICE=19           niceness of every build and test; NICE= runs them without nice
 #   BUILD=build/check build directory, relative to the repository or absolute
-#   CMAKE_OPTIONS=... more options of the build, e.g. CMAKE_OPTIONS=-DMIXED_PEXT=ON to check the PEXT build
+#   CMAKE_OPTIONS=... more options of the build, e.g. CMAKE_OPTIONS=-DCLOWNFISH_PEXT=ON to check the PEXT build
 #                     (the same signature: use a BUILD directory of its own)
 #   DIFFTEST_GAMES=1000 DIFFTEST_SEED=1   the differential test of the engine against the referee
-#   THREAT_GAMES=500  random games of the threat features' test (build/mixed_threattest)
-#   UNIVERSAL=1       also build the universal binary (BUILD/universal-bin, -DMIXED_UNIVERSAL=ON) and check every
+#   THREAT_GAMES=500  random games of the threat features' test (build/clownfish_threattest)
+#   UNIVERSAL=1       also build the universal binary (BUILD/universal-bin, -DCLOWNFISH_UNIVERSAL=ON) and check every
 #                     build of it this CPU runs (tests/universal_smoke.py); off by default (it builds the engine
 #                     once per instruction set)
 #   PYTHON=...        the Python of the trainer's smoke test (default: .venv/bin/python when it exists, as the
 #                     training scripts; else python3); the other steps use python3 (standard library only)
 # The bench signature is made with the test network of tests/testnet.py (a fixed file made
-# from a seeded generator), so it does not depend on the published network; the bench with nets/mixed.nnue
+# from a seeded generator), so it does not depend on the published network; the bench with nets/clownfish.nnue
 # is run as well and its node count printed.
 # The exit status is 0 only if every step passes.
 set -u
@@ -36,7 +36,7 @@ BUILD=${BUILD:-build/check}
 case "$BUILD" in /*) ;; *) BUILD="$ROOT/$BUILD" ;; esac
 DIFFTEST_GAMES=${DIFFTEST_GAMES:-1000}
 DIFFTEST_SEED=${DIFFTEST_SEED:-1}
-NET="$ROOT/nets/mixed.nnue"
+NET="$ROOT/nets/clownfish.nnue"
 TESTNET="$BUILD/testnet.hnn"
 TESTNET_THREATS="$BUILD/testnet-threats.hnn"
 BENCH_NODES=317560  # bench at its default depth with the test network (tests/testnet.py), on any CPU
@@ -63,12 +63,12 @@ step() {  # step NAME COMMAND...: run, keep the output in $LOG/NAME.log, record 
 
 build() {  # the engine, the differential test and the referee's shared library (BUILD/lib)
     run cmake -S . -B "$BUILD" -DCMAKE_BUILD_TYPE=Release ${CMAKE_OPTIONS:-} &&
-    run cmake --build "$BUILD" -j "$JOBS" --target mixed mixed_difftest mixed_threattest mixed_rules jqnz_tool
+    run cmake --build "$BUILD" -j "$JOBS" --target clownfish clownfish_difftest clownfish_threattest clownfish_rules jqnz_tool
 }
-difftest() { run "$BUILD/mixed_difftest" "$DIFFTEST_GAMES" "$DIFFTEST_SEED"; }
+difftest() { run "$BUILD/clownfish_difftest" "$DIFFTEST_GAMES" "$DIFFTEST_SEED"; }
 perft() {
     local out
-    out=$(printf 'position startpos\nperft 1\nperft 2\nperft 3\nquit\n' | run "$BUILD/mixed") || return 1
+    out=$(printf 'position startpos\nperft 1\nperft 2\nperft 3\nquit\n' | run "$BUILD/clownfish") || return 1
     echo "$out"
     echo "$out" | grep -q '^perft 1 50 ' && echo "$out" | grep -q '^perft 2 2488 ' && echo "$out" | grep -q '^perft 3 119436 '
 }
@@ -80,66 +80,66 @@ net() { if [ -f "$NET" ]; then echo "$NET"; else echo "$TESTNET"; fi; }
 bench() {  # the signatures with the test networks (without and with threat features), then the published network
     local out
     python3 tests/testnet.py "$TESTNET" || return 1
-    out=$(printf 'setoption name EvalFile value %s\nbench\nquit\n' "$TESTNET" | run "$BUILD/mixed") || return 1
+    out=$(printf 'setoption name EvalFile value %s\nbench\nquit\n' "$TESTNET" | run "$BUILD/clownfish") || return 1
     echo "$out"
     echo "$out" | grep -qx "Nodes searched: $BENCH_NODES" || { echo "the signature is not $BENCH_NODES"; return 1; }
     python3 tests/testnet.py "$TESTNET_THREATS" --threats || return 1
-    out=$(printf 'setoption name EvalFile value %s\nbench\nquit\n' "$TESTNET_THREATS" | run "$BUILD/mixed") || return 1
+    out=$(printf 'setoption name EvalFile value %s\nbench\nquit\n' "$TESTNET_THREATS" | run "$BUILD/clownfish") || return 1
     echo "with threat features: $(echo "$out" | grep -E 'Nodes searched')"
     echo "$out" | grep -qx "Nodes searched: $BENCH_NODES_THREATS" ||
         { echo "the signature with threat features is not $BENCH_NODES_THREATS"; return 1; }
     [ -f "$NET" ] || return 0
-    out=$(printf 'setoption name EvalFile value %s\nbench\nquit\n' "$NET" | run "$BUILD/mixed") || return 1
-    echo "with nets/mixed.nnue: $(echo "$out" | grep -E 'EvalFile|Nodes searched' | tr '\n' ' ')"
+    out=$(printf 'setoption name EvalFile value %s\nbench\nquit\n' "$NET" | run "$BUILD/clownfish") || return 1
+    echo "with nets/clownfish.nnue: $(echo "$out" | grep -E 'EvalFile|Nodes searched' | tr '\n' ' ')"
     echo "$out" | grep -q "EvalFile loaded" && echo "$out" | grep -q "Nodes searched"
 }
-hnn_smoke() { run python3 tests/hnn_smoke.py "$BUILD/mixed"; }  # the network evaluator (src/hnn/)
+hnn_smoke() { run python3 tests/hnn_smoke.py "$BUILD/clownfish"; }  # the network evaluator (src/hnn/)
 # threat features: the generators, the active sets, the index tables and the incremental update (random games)
 threat_test() {
     python3 tests/testnet.py "$TESTNET_THREATS" --threats > /dev/null || return 1
-    run "$BUILD/mixed_threattest" "$TESTNET_THREATS" "${THREAT_GAMES:-500}" 1
+    run "$BUILD/clownfish_threattest" "$TESTNET_THREATS" "${THREAT_GAMES:-500}" 1
 }
 # refused positions, moves and option values; fuzzing; the engine survives them
-invalid_input() { run python3 tests/invalid_input.py "$BUILD/mixed"; }
+invalid_input() { run python3 tests/invalid_input.py "$BUILD/clownfish"; }
 # random games with reveals and captures of face-down pieces, searched along the way
-random_games() { run python3 tests/random_games.py "$BUILD/mixed" --games 4; }
+random_games() { run python3 tests/random_games.py "$BUILD/clownfish" --games 4; }
 # the same searches give the same results after ucinewgame and in a new engine
-reprosearch() { run python3 tests/reprosearch.py "$BUILD/mixed" --evalfile "$(net)"; }
-# EvalFile first, then the embedded network (nets/mixed.nnue, embedded by the build), else an error
+reprosearch() { run python3 tests/reprosearch.py "$BUILD/clownfish" --evalfile "$(net)"; }
+# EvalFile first, then the embedded network (nets/clownfish.nnue, embedded by the build), else an error
 evalfile_smoke() {
-    if [ -f "$NET" ]; then run python3 tests/evalfile_smoke.py "$BUILD/mixed" --net "$NET"
-    else run python3 tests/evalfile_smoke.py "$BUILD/mixed"; fi
+    if [ -f "$NET" ]; then run python3 tests/evalfile_smoke.py "$BUILD/clownfish" --net "$NET"
+    else run python3 tests/evalfile_smoke.py "$BUILD/clownfish"; fi
 }
 universal() {
-    run cmake -S . -B "$BUILD/universal-bin" -DCMAKE_BUILD_TYPE=Release -DMIXED_UNIVERSAL=ON &&
-    run cmake --build "$BUILD/universal-bin" -j "$JOBS" --target mixed &&
-    run python3 tests/universal_smoke.py "$BUILD/universal-bin/mixed" &&
-    if [ -f "$NET" ]; then run python3 tests/evalfile_smoke.py "$BUILD/universal-bin/mixed" --net "$NET"
-    else run python3 tests/evalfile_smoke.py "$BUILD/universal-bin/mixed"; fi
+    run cmake -S . -B "$BUILD/universal-bin" -DCMAKE_BUILD_TYPE=Release -DCLOWNFISH_UNIVERSAL=ON &&
+    run cmake --build "$BUILD/universal-bin" -j "$JOBS" --target clownfish &&
+    run python3 tests/universal_smoke.py "$BUILD/universal-bin/clownfish" &&
+    if [ -f "$NET" ]; then run python3 tests/evalfile_smoke.py "$BUILD/universal-bin/clownfish" --net "$NET"
+    else run python3 tests/evalfile_smoke.py "$BUILD/universal-bin/clownfish"; fi
 }
-ponder_smoke() { run python3 tests/ponder_smoke.py "$BUILD/mixed" "$(net)"; }
+ponder_smoke() { run python3 tests/ponder_smoke.py "$BUILD/clownfish" "$(net)"; }
 referee_smoke() {  # the referee's Python side loads the library just built
-    MIXED_NATIVE_LIBRARY="$BUILD/lib/libmixed_rules.so" run python3 -c '
+    CLOWNFISH_NATIVE_LIBRARY="$BUILD/lib/libclownfish_rules.so" run python3 -c '
 import sys; sys.path.insert(0, "tools")
-from jieqi.mixed import MixedGame, MixedRules, deal
-print("referee library loaded:", len(MixedGame(MixedRules()).legal_moves()), "moves at the start,", len(deal(1)), "pieces dealt")'
+from jieqi.clownfish import ClownfishGame, ClownfishRules, deal
+print("referee library loaded:", len(ClownfishGame(ClownfishRules()).legal_moves()), "moves at the start,", len(deal(1)), "pieces dealt")'
 }
 # the referee of mixed jieqi against docs/rules_reference.py, the cases and the sample games of docs/
-mixed_referee() { run python3 tests/mixed_referee.py "$BUILD/lib/libmixed_rules.so" --jobs "$JOBS"; }
+clownfish_referee() { run python3 tests/clownfish_referee.py "$BUILD/lib/libclownfish_rules.so" --jobs "$JOBS"; }
 # the engine through UCI against the cases and the sample games of docs/, and how its search sees the ends of games
-mixed_uci() { run python3 tests/mixed_uci.py "$BUILD/mixed"; }
+clownfish_uci() { run python3 tests/clownfish_uci.py "$BUILD/clownfish"; }
 
 # refereed games against random moves (tools/match.py)
-match_smoke() { MIXED_NATIVE_LIBRARY="$BUILD/lib/libmixed_rules.so" run python3 tests/match_smoke.py --engine "$BUILD/mixed"; }
+match_smoke() { CLOWNFISH_NATIVE_LIBRARY="$BUILD/lib/libclownfish_rules.so" run python3 tests/match_smoke.py --engine "$BUILD/clownfish"; }
 
 play_smoke() {  # the local board (tools/play.py): two games over HTTP, no hidden identity reaches the browser
-    MIXED_NATIVE_LIBRARY="$BUILD/lib/libmixed_rules.so" run python3 tests/play_smoke.py 2 "${PLAY_PORT:-8791}" --engine "$BUILD/mixed"
+    CLOWNFISH_NATIVE_LIBRARY="$BUILD/lib/libclownfish_rules.so" run python3 tests/play_smoke.py 2 "${PLAY_PORT:-8791}" --engine "$BUILD/clownfish"
 }
 # fishtest plays a pair of games with the referee of this repository, and one that it builds itself
-fishtest_smoke() { MIXED_NATIVE_LIBRARY="$BUILD/lib/libmixed_rules.so" run python3 tests/fishtest_smoke.py "$BUILD/mixed"; }
+fishtest_smoke() { CLOWNFISH_NATIVE_LIBRARY="$BUILD/lib/libclownfish_rules.so" run python3 tests/fishtest_smoke.py "$BUILD/clownfish"; }
 # the training records read back and replayed with the referee
-record_test() { MIXED_NATIVE_LIBRARY="$BUILD/lib/libmixed_rules.so" run python3 tests/record_test.py "$BUILD/mixed"; }
-train_smoke() { run "$PYTHON" tests/train_smoke.py "$BUILD/mixed" --jqnz "$BUILD/jqnz_tool"; }  # needs PyTorch, else skipped
+record_test() { CLOWNFISH_NATIVE_LIBRARY="$BUILD/lib/libclownfish_rules.so" run python3 tests/record_test.py "$BUILD/clownfish"; }
+train_smoke() { run "$PYTHON" tests/train_smoke.py "$BUILD/clownfish" --jqnz "$BUILD/jqnz_tool"; }  # needs PyTorch, else skipped
 
 echo "repository $ROOT"
 echo "build      $BUILD (jobs $JOBS, nice ${NICE:-off})"
@@ -158,8 +158,8 @@ step threat-test         threat_test
 step evalfile-smoke      evalfile_smoke
 step ponder-smoke        ponder_smoke
 step referee-smoke       referee_smoke
-step mixed-referee       mixed_referee
-step mixed-uci           mixed_uci
+step clownfish-referee    clownfish_referee
+step clownfish-uci        clownfish_uci
 step match-smoke         match_smoke
 step play-smoke          play_smoke
 step fishtest-smoke      fishtest_smoke

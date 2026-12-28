@@ -5,9 +5,9 @@
 #
 #   scripts/package_binary.sh <binary> <archive.tar|archive.zip>
 #
-# <archive> is a release archive, mixed-ubuntu-x86-64-universal.tar or
-# mixed-ubuntu-arm64-universal.tar. It holds the binary (renamed
-# mixed, or mixed.exe for a Windows binary), nets/mixed.nnue when it
+# <archive> is a release archive, clownfish-ubuntu-x86-64-universal.tar or
+# clownfish-ubuntu-arm64-universal.tar. It holds the binary (renamed
+# clownfish, or clownfish.exe for a Windows binary), nets/clownfish.nnue when it
 # exists (the network of refs/assets/net, fetched by scripts/net.sh; the engine
 # loads it from its own directory), README.md, AUTHORS and
 # Copying.txt. Run it from the root of the repository.
@@ -24,8 +24,8 @@ if [ -z "$binary" ] || [ -z "$archive" ]; then
 fi
 
 case $binary in
-  *.exe) name='mixed.exe' ;;
-  *)     name='mixed' ;;
+  *.exe) name='clownfish.exe' ;;
+  *)     name='clownfish' ;;
 esac
 
 dir=$(mktemp -d)
@@ -34,10 +34,10 @@ trap 'rm -rf "$dir"' EXIT
 cp "$binary" "$dir/$name"
 chmod +x "$dir/$name"
 cp README.md AUTHORS Copying.txt "$dir/"
-if [ -f nets/mixed.nnue ]; then
-  cp nets/mixed.nnue "$dir/"
+if [ -f nets/clownfish.nnue ]; then
+  cp nets/clownfish.nnue "$dir/"
 else
-  printf 'warning: nets/mixed.nnue not found, the archive has no network\n' >&2
+  printf 'warning: nets/clownfish.nnue not found, the archive has no network\n' >&2
 fi
 
 case $archive in

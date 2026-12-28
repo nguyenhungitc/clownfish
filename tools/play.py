@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Local board for playing full games of mixed jieqi against Mixed in a browser.
+"""Local board for playing full games of mixed jieqi against Clownfish in a browser.
 
-  python3 tools/play.py [--port 8765] [--engine build/mixed] [--net FILE]
+  python3 tools/play.py [--port 8765] [--engine build/clownfish] [--net FILE]
 
 then open http://localhost:8765 . Everything stays on this machine: the server listens on 127.0.0.1 only and talks
 to one local engine process; it connects to nothing else.
 
-Referee: the project's native rules library (tools/native/mixed), as in match.py.
+Referee: the project's native rules library (tools/native/clownfish), as in match.py.
 The deal is random and hidden from both players. The browser is sent only what a player at the board sees: reveals
 are public, the identity of a face-down piece you capture is shown to you alone, and the hidden identities are
 sent when the game is over. The engine receives its own observation (the tokens match.py sends) and nothing else.
@@ -28,7 +28,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if "jieqi" not in sys.modules:  # the referee's Python side, tools/jieqi (next to this file)
     sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from jieqi.mixed import MixedGame, MixedRules, Verdict, Viewer, deal  # noqa: E402
+from jieqi.clownfish import ClownfishGame, ClownfishRules, Verdict, Viewer, deal  # noqa: E402
 
 START_FEN = "xxxxkxxxx/9/1x5x1/x1x1x1x1x/9/9/X1X1X1X1X/1X5X1/9/XXXXKXXXX w R2A2C2P5N2B2r2a2c2p5n2b2 0 1 0 0"
 RED, BLACK = Viewer.RED, Viewer.BLACK
@@ -179,7 +179,7 @@ class Game:
         self.engine_path, self.net = str(engine_path), str(net or "")
         self.seed = cfg["seed"]
         self.dark = deal(self.seed)  # the pieces still face down, {square: letter}
-        self.game = MixedGame(RULES)
+        self.game = ClownfishGame(RULES)
         self.human = SIDE[cfg["human"]]
         self.bot = BLACK if self.human is RED else RED
         self.tokens = {RED: [], BLACK: []}  # what each side was told of the moves
@@ -461,8 +461,8 @@ class Handler(BaseHTTPRequestHandler):
         if not self._local():
             return
         # A page from another site cannot set this header without a preflight, which is never answered.
-        if self.headers.get("X-Mixed") != "1":
-            self._json(403, {"error": "missing X-Mixed header"})
+        if self.headers.get("X-Clownfish") != "1":
+            self._json(403, {"error": "missing X-Clownfish header"})
             return
         try:
             n = int(self.headers.get("Content-Length") or 0)
@@ -489,20 +489,20 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def newest_engine():
-    def key(p):  # mixed-v0.15g -> (0, 15, 'g')
-        s = p.name[len("mixed-v"):]
+    def key(p):  # clownfish-v0.15g -> (0, 15, 'g')
+        s = p.name[len("clownfish-v"):]
         num = "".join(ch if ch.isdigit() or ch == "." else " " for ch in s).split()
         parts = [int(x) for x in num[0].split(".") if x] if num else []
         return (parts, s)
-    cands = [p for p in (ROOT / "bin").glob("mixed-v*") if "-" not in p.name[len("mixed-v"):]]
-    return max(cands, key=key) if cands else ROOT / "build/mixed"
+    cands = [p for p in (ROOT / "bin").glob("clownfish-v*") if "-" not in p.name[len("clownfish-v"):]]
+    return max(cands, key=key) if cands else ROOT / "build/clownfish"
 
 
 def main():
     global RULES, APP, RECORDS
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--port", type=int, default=8765)
-    ap.add_argument("--engine", default=None, help="engine binary (default: the newest bin/mixed-v*, else build/mixed)")
+    ap.add_argument("--engine", default=None, help="engine binary (default: the newest bin/clownfish-v*, else build/clownfish)")
     ap.add_argument("--net", default="", help="network file (default: what the engine finds itself, else its hand-written evaluation)")
     ap.add_argument("--threads", type=int, default=4, help="default in the new-game dialog")
     ap.add_argument("--hash", type=int, default=1024, help="default in the new-game dialog (MB)")
@@ -516,12 +516,12 @@ def main():
     for p in (engine, net, PAGE):
         if p and not p.exists():
             sys.exit(f"missing {p}")
-    RULES = MixedRules()
+    RULES = ClownfishRules()
     APP = App(engine, net, {"threads": args.threads, "hash": args.hash})
     server = ThreadingHTTPServer(("127.0.0.1", args.port), Handler)
     server.daemon_threads = True
     threading.Thread(target=APP.watchdog, daemon=True).start()
-    print(f"Mixed board: http://localhost:{args.port}   engine {engine.name}, net {net.name if net else "of the engine"}   (Ctrl-C to stop)", flush=True)
+    print(f"Clownfish board: http://localhost:{args.port}   engine {engine.name}, net {net.name if net else "of the engine"}   (Ctrl-C to stop)", flush=True)
     try:
         server.serve_forever()
     except KeyboardInterrupt:

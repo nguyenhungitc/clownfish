@@ -1,13 +1,13 @@
 /*
-  Mixed, a UCI mixed jieqi engine
-  Copyright (C) 2026 The Mixed developers (see AUTHORS file)
+  Clownfish, a UCI mixed jieqi engine
+  Copyright (C) 2026 The Clownfish developers (see AUTHORS file)
 
-  Mixed is free software: you can redistribute it and/or modify
+  Clownfish is free software: you can redistribute it and/or modify
   it under the terms of the GNU General Public License as published by
   the Free Software Foundation, either version 3 of the License, or
   (at your option) any later version.
 
-  Mixed is distributed in the hope that it will be useful,
+  Clownfish is distributed in the hope that it will be useful,
   but WITHOUT ANY WARRANTY; without even the implied warranty of
   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
   GNU General Public License for more details.
@@ -69,10 +69,10 @@ const char* BENCH_FENS[] = {
 // either the engine searches with the classical evaluation and reports an error. The network of the default value
 // is loaded at the first command that needs a network (isready, go, eval, bench, ...), not at startup: a GUI or
 // match tool that sets EvalFile first does not decode the default network for nothing.
-constexpr const char* DEFAULT_NET = "mixed.nnue";
+constexpr const char* DEFAULT_NET = "clownfish.nnue";
 
-#ifndef MIXED_BUILD
-#define MIXED_BUILD "unknown"
+#ifndef CLOWNFISH_BUILD
+#define CLOWNFISH_BUILD "unknown"
 #endif
 // The compiler and the instruction set of this build (`compiler`).
 std::string build_info() {
@@ -83,9 +83,9 @@ std::string build_info() {
 #else
     std::string c = "unknown";
 #endif
-    std::string b = MIXED_BUILD;
-#if defined(MIXED_UNIVERSAL) || defined(MIXED_UNIVERSAL_SLICE)
-    b += " (universal binary; MIXED_UNIVERSAL_ARCH=list lists its builds)";
+    std::string b = CLOWNFISH_BUILD;
+#if defined(CLOWNFISH_UNIVERSAL) || defined(CLOWNFISH_UNIVERSAL_SLICE)
+    b += " (universal binary; CLOWNFISH_UNIVERSAL_ARCH=list lists its builds)";
 #endif
     const EmbeddedNet e = embedded_net();
     return "compiler " + c + "\nbuild " + b + "\nembedded network " +
@@ -95,7 +95,7 @@ std::string build_info() {
 std::string exe_dir() {  // directory of the running executable with a trailing '/', "" if unknown
     std::string p;
     // A build of a universal binary runs from memory (src/universal.cpp): the binary gives its own path.
-    if (const char* u = std::getenv("MIXED_UNIVERSAL_EXE"); u && *u) p = u;
+    if (const char* u = std::getenv("CLOWNFISH_UNIVERSAL_EXE"); u && *u) p = u;
     else {
         char buf[PATH_MAX];
         const ssize_t n = readlink("/proc/self/exe", buf, sizeof buf - 1);
@@ -183,8 +183,8 @@ struct Engine {
     }
 
     void cmd_uci() {
-        out("id name Mixed 0.1");
-        out("id author the Mixed developers (see AUTHORS file)");
+        out("id name Clownfish 0.1");
+        out("id author the Clownfish developers (see AUTHORS file)");
         out("option name Hash type spin default 64 min 1 max 16384");
         out("option name Threads type spin default 1 min 1 max 256");
         out(std::string("option name EvalFile type string default ") + DEFAULT_NET);
@@ -396,7 +396,7 @@ struct Engine {
 int uci_loop(int argc, char** argv) {
     Engine engine;
     std::string line;
-    // Command-line arguments are executed as one command (e.g. `mixed bench 8`), then exit.
+    // Command-line arguments are executed as one command (e.g. `clownfish bench 8`), then exit.
     const bool once = argc > 1;
     if (once) {
         for (int i = 1; i < argc; ++i) line += (i > 1 ? " " : "") + std::string(argv[i]);

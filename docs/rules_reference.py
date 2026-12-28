@@ -16,9 +16,7 @@ FILES, RANKS, SIZE = 9, 10, 90
 QUIET_LIMIT, OWN_QUIET_LIMIT = 80, 10
 KINDS = "RACPNB"                        # order in the pool field
 KIND_MAX = dict(zip(KINDS, (2, 2, 2, 5, 2, 2)))
-START = {
-    "mixed": "xxxxkxxxx/9/1x5x1/x1x1x1x1x/9/9/X1X1X1X1X/1X5X1/9/XXXXKXXXX w R2A2C2P5N2B2r2a2c2p5n2b2 0 1 0 0",
-}
+START = "xxxxkxxxx/9/1x5x1/x1x1x1x1x/9/9/X1X1X1X1X/1X5X1/9/XXXXKXXXX w R2A2C2P5N2B2r2a2c2p5n2b2 0 1 0 0"
 ORTHO = ((1, 0), (-1, 0), (0, 1), (0, -1))
 DIAG = ((1, 1), (1, -1), (-1, 1), (-1, -1))
 HORSE = ((1, 2), (2, 1), (2, -1), (1, -2), (-1, -2), (-2, -1), (-2, 1), (-1, 2))
@@ -342,9 +340,8 @@ def write_pool(pool):
 class Game:
     """A game as the referee holds it: the true pool. fen None is the start position."""
 
-    def __init__(self, variant, fen=None):
-        fields = (fen or START[variant]).split()
-        self.variant = variant
+    def __init__(self, fen=None):
+        fields = (fen or START).split()
         self.cells = parse_board(fields[0])
         self.red = fields[1] == "w"
         self.pool = parse_pool(fields[2])
@@ -459,7 +456,7 @@ def run_case(case):
     if kind == "threats":
         got = sorted(map(name_of, threats(parse_board(case["board"]), case["side"] == "w")))
         return None if got == case["threats"] else f"threats {got}"
-    g = Game(case["variant"], case.get("fen"))
+    g = Game(case.get("fen"))
     moves = case["moves"].split() * case.get("times", 1)
     for i, m in enumerate(moves):
         last = i == len(moves) - 1
@@ -484,7 +481,7 @@ def run_case(case):
 
 def run_game(rec):
     """Sample game: replay it, comparing the legal move count before each move, the outcome and the final FENs."""
-    g = Game(rec["variant"], rec.get("start"))
+    g = Game(rec.get("start"))
     for i, m in enumerate(rec["moves"].split()):
         n = len(g.legal_moves())
         if n != rec["legal"][i]:
@@ -522,9 +519,7 @@ def perft(cells, red, depth):
 def main():
     args = [a for a in sys.argv[1:] if a != "--perft"]
     if "--perft" in sys.argv:
-        for variant in START:
-            g = Game(variant)
-            print(variant, *(perft(g.cells, True, d) for d in (1, 2, 3)))
+        print("perft", *(perft(Game().cells, True, d) for d in (1, 2, 3)))
     bad = 0
     for folder in args or [os.path.dirname(os.path.abspath(__file__))]:
         with open(os.path.join(folder, "test_cases.json"), encoding="utf-8") as f:

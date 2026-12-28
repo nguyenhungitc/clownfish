@@ -1,13 +1,13 @@
 /*
-  Mixed, a UCI mixed jieqi engine
-  Copyright (C) 2026 The Mixed developers (see AUTHORS file)
+  Clownfish, a UCI mixed jieqi engine
+  Copyright (C) 2026 The Clownfish developers (see AUTHORS file)
 
-  Mixed is free software: you can redistribute it and/or modify
+  Clownfish is free software: you can redistribute it and/or modify
   it under the terms of the GNU General Public License as published by
   the Free Software Foundation, either version 3 of the License, or
   (at your option) any later version.
 
-  Mixed is distributed in the hope that it will be useful,
+  Clownfish is distributed in the hope that it will be useful,
   but WITHOUT ANY WARRANTY; without even the implied warranty of
   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
   GNU General Public License for more details.
@@ -16,14 +16,14 @@
   along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include "mixed/referee.hpp"
+#include "clownfish/referee.hpp"
 
 #include <algorithm>
 #include <charconv>
 #include <optional>
 #include <stdexcept>
 
-namespace mixed {
+namespace clownfish {
 namespace {
 constexpr std::array<int, 6> INVENTORY = {2, 2, 2, 5, 2, 2};  // per colour: R A C P N B, the order of the pool field
 constexpr std::string_view POOL_LETTERS = "RACPNB";
@@ -283,4 +283,4 @@ std::string Game::fen(Viewer viewer) const {
            ' ' + std::to_string(position_.own_quiet(Color::Black));
 }
 
-}  // namespace mixed
+}  // namespace clownfish

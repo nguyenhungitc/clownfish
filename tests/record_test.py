@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Reads the training records of the engine's self-play back and replays them with the referee. Standard library only.
 
-  python3 tests/record_test.py [BUILD/mixed] [--games 60] [--seed 1] [--evalfile NET]
+  python3 tests/record_test.py [BUILD/clownfish] [--games 60] [--seed 1] [--evalfile NET]
 
 Every record becomes a FEN that the referee and the engine read; in that position the recorded move is legal, the flags
 (check, capture, reveal) are right and the counters are those of the referee. Playing the move gives the board, the
@@ -20,7 +20,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "train")]
 import recfile  # noqa: E402
-from jieqi.mixed import MixedGame, MixedRules, Verdict, Viewer, square_name  # noqa: E402
+from jieqi.clownfish import ClownfishGame, ClownfishRules, Verdict, Viewer, square_name  # noqa: E402
 
 
 def need(condition, what, *detail):
@@ -52,7 +52,7 @@ def after(rules, r, move, following):
     reveal = letter(following["board"][b]) if board[a] & 15 == 8 else ""
     pool = [k if c == 0 else k.lower() for c in range(2) for i, k in enumerate(recfile.SLOTS) if r["pool"][c][i]]
     for taken in pool if board[b] & 15 == 8 else [""]:
-        with MixedGame(rules, recfile.to_fen(r)) as game:
+        with ClownfishGame(rules, recfile.to_fen(r)) as game:
             if game.play(square_name(a) + square_name(b) + reveal + taken) is Verdict.ACCEPTED:
                 fen = game.fen(Viewer.REFEREE)
                 return recfile.unpack(recfile.from_fen(fen, 0, 0, 0, r["ply"] + 1))
@@ -70,7 +70,7 @@ def check_file(rules, binary, path):
         need(recfile.pack(r) == raw, "pack(unpack)", i)
         need(recfile.from_fen(fen, r["score"], r["result"], r["flags"], r["ply"], r["move"]) == raw, "from_fen(to_fen)", i, fen)
         a, b = r["move"] & 127, r["move"] >> 7
-        with MixedGame(rules, fen) as game:
+        with ClownfishGame(rules, fen) as game:
             state = game.state()
             need(game.fen(Viewer.REFEREE) == fen, "the referee reads another position", fen)
             need(square_name(a) + square_name(b) in game.legal_moves(), "illegal move", fen, r["move"])
@@ -117,14 +117,14 @@ def refused(function, *args):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("binary", nargs="?", default=str(ROOT / "build/mixed"))
+    ap.add_argument("binary", nargs="?", default=str(ROOT / "build/clownfish"))
     ap.add_argument("--games", type=int, default=60)
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--evalfile", default="")
     args = ap.parse_args()
-    binary, rules = str(Path(args.binary).resolve()), MixedRules()
+    binary, rules = str(Path(args.binary).resolve()), ClownfishRules()
     net = f"evalfile {Path(args.evalfile).resolve()} " if args.evalfile else ""
-    with tempfile.TemporaryDirectory(prefix="mixed-records-") as d:
+    with tempfile.TemporaryDirectory(prefix="clownfish-records-") as d:
         d = Path(d)
         play = lambda out, games, seed: engine(binary, f"selfplay {net}games {games} nodes 1000 threads 4 seed {seed} out {out}")
         play(d / "a.bin", args.games, args.seed)

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # =============================================================================
-#  Mixed — the build and test environment of pipeline.sh / autotune.sh
+#  Clownfish — the build and test environment of pipeline.sh / autotune.sh
 #
 #  Checks what the training scripts need and installs what is missing:
 #    system  a C++20 compiler, make, CMake ≥ 3.20, git, curl, Python ≥ 3.11 with

@@ -1,13 +1,13 @@
 /*
-  Mixed, a UCI mixed jieqi engine
-  Copyright (C) 2026 The Mixed developers (see AUTHORS file)
+  Clownfish, a UCI mixed jieqi engine
+  Copyright (C) 2026 The Clownfish developers (see AUTHORS file)
 
-  Mixed is free software: you can redistribute it and/or modify
+  Clownfish is free software: you can redistribute it and/or modify
   it under the terms of the GNU General Public License as published by
   the Free Software Foundation, either version 3 of the License, or
   (at your option) any later version.
 
-  Mixed is distributed in the hope that it will be useful,
+  Clownfish is distributed in the hope that it will be useful,
   but WITHOUT ANY WARRANTY; without even the implied warranty of
   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
   GNU General Public License for more details.
@@ -16,10 +16,10 @@
   along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-// Differential test: the engine's rules (Position) against the referee of mixed jieqi (tools/native/mixed/), which is
+// Differential test: the engine's rules (Position) against the referee of mixed jieqi (tools/native/clownfish/), which is
 // written independently.
 //
-//   mixed_difftest [GAMES] [SEED]
+//   clownfish_difftest [GAMES] [SEED]
 //
 //  - GAMES random games, half of them from random positions and with moves back and forth: at every position the
 //    legal moves, safe(), the checks, the threats of the chase rule, the counters, the fen (also those of the two
@@ -31,7 +31,7 @@
 #include "position.h"
 #include "search.h"
 
-#include <mixed/referee.hpp>
+#include <clownfish/referee.hpp>
 
 #include <algorithm>
 #include <cstdio>
@@ -55,8 +55,8 @@ bool fail(const std::string& what, const Position& p) {  // false, to be returne
     return false;
 }
 
-mixed::Color side(Color c) { return c == RED ? mixed::Color::Red : mixed::Color::Black; }
-mixed::Move ref_move(Move m) { return {from_sq(m), to_sq(m)}; }
+clownfish::Color side(Color c) { return c == RED ? clownfish::Color::Red : clownfish::Color::Black; }
+clownfish::Move ref_move(Move m) { return {from_sq(m), to_sq(m)}; }
 int pick(Rng& rng, int n) { return int(rng() % unsigned(n)); }
 
 struct Tally {
@@ -137,7 +137,7 @@ std::string random_fen(Rng& rng, int maxPieces, bool counters) {
     return fen;
 }
 
-std::set<Pair> pairs(const std::vector<mixed::Move>& moves) {
+std::set<Pair> pairs(const std::vector<clownfish::Move>& moves) {
     std::set<Pair> out;
     for (const auto m : moves) out.insert({m.from, m.to});
     return out;
@@ -159,11 +159,11 @@ int engine_end(const Position& p) {
     return p.quiet >= QUIET_LIMIT ? 1 : 0;
 }
 
-bool same_position(const Position& p, const mixed::Game& g, bool threats) {
+bool same_position(const Position& p, const clownfish::Game& g, bool threats) {
     std::string err;
     if (!p.valid(&err)) return fail("invalid state: " + err, p);
-    if (const std::string fen = g.fen(mixed::Viewer::Referee); p.fen() != fen) return fail("the referee has " + fen, p);
-    const mixed::Position& o = g.position();
+    if (const std::string fen = g.fen(clownfish::Viewer::Referee); p.fen() != fen) return fail("the referee has " + fen, p);
+    const clownfish::Position& o = g.position();
     ++tally.positions;
     Move list[MAX_MOVES];
     const int all = p.gen_moves(list);
@@ -200,12 +200,12 @@ bool same_position(const Position& p, const mixed::Game& g, bool threats) {
 }
 
 // Every legal move made and taken back, with a random piece revealed.
-bool round_trips(Position& p, const mixed::Game& g, Rng& rng) {
+bool round_trips(Position& p, const clownfish::Game& g, Rng& rng) {
     Move legal[MAX_MOVES];
     const int n = p.gen_legal(legal);
     const std::string fen = p.fen();
     const uint64_t key = p.key;
-    const mixed::Position& o = g.position();
+    const clownfish::Position& o = g.position();
     for (int i = 0; i < n; ++i) {
         Move m = legal[i];
         const bool dark = p.is_dark_move(m), check = p.gives_check(m), ends = p.may_end_game(m);
@@ -215,8 +215,8 @@ bool round_trips(Position& p, const mixed::Game& g, Rng& rng) {
         tally.ownCaptures += p.is_capture(m) && color_of(p.board[to_sq(m)]) == us;
         tally.enemyReveals += color_of(landed) != us;
         const uint64_t after = p.key_after(m), ttAfter = p.tt_key_after(m);
-        mixed::Position next = o;
-        next.make(ref_move(m), mixed::letter_piece(piece_char(landed)));
+        clownfish::Position next = o;
+        next.make(ref_move(m), clownfish::letter_piece(piece_char(landed)));
         StateInfo st;
         if (!dark && p.safe(m) && rng() % 2) p.check_hint(m, check);
         p.do_move(m, st);
@@ -231,7 +231,7 @@ bool round_trips(Position& p, const mixed::Game& g, Rng& rng) {
         else if (ends != (p.quiet >= QUIET_LIMIT || p.repetition_status() != 0)) what = "may_end_game";
         else if (p.ownQuiet[0] != next.own_quiet(side(RED)) || p.ownQuiet[1] != next.own_quiet(side(BLACK))) what = "own counters";
         for (int s = 0; what.empty() && s < NUM_SQ; ++s)
-            if ((p.board[s] ? piece_char(p.board[s]) : '.') != mixed::piece_letter(next.board()[std::size_t(s)])) what = "board";
+            if ((p.board[s] ? piece_char(p.board[s]) : '.') != clownfish::piece_letter(next.board()[std::size_t(s)])) what = "board";
         p.undo_move(m, st);
         if (what.empty() && !p.valid(&err)) what = "undo leaves an invalid state (" + err + ")";
         if (what.empty() && (p.key != key || p.fen() != fen)) what = "undo";
@@ -240,16 +240,16 @@ bool round_trips(Position& p, const mixed::Game& g, Rng& rng) {
     return true;
 }
 
-bool play(Position& p, mixed::Game& g, const std::string& text) {
+bool play(Position& p, clownfish::Game& g, const std::string& text) {
     std::string err;
     const Position before = p;
     const bool mine = p.apply_token(text, &err);
-    if (!mine || g.play(text) != mixed::Verdict::Accepted) return fail("the move " + text + " is refused: " + err, before);
+    if (!mine || g.play(text) != clownfish::Verdict::Accepted) return fail("the move " + text + " is refused: " + err, before);
     const auto outcome = g.outcome();
     const int expected = outcome.over() ? 1 + outcome.winner : 0, end = engine_end(p);
     if (end != expected)
         return fail("after " + text + " the end is " + std::to_string(end) + ", the referee says " + std::to_string(expected) +
-                    " " + std::string(mixed::reason_name(outcome.reason)), p);
+                    " " + std::string(clownfish::reason_name(outcome.reason)), p);
     return true;
 }
 
@@ -259,14 +259,14 @@ void random_game(Rng& rng, bool repetitive) {
     std::string err;
     if (!p.set_fen(fen, &err)) { fail("refused " + fen + ": " + err, p); return; }
     view[RED] = view[BLACK] = p;
-    mixed::Game g(fen);
+    clownfish::Game g(fen);
     Move last[2] = {MOVE_NONE, MOVE_NONE};
     const bool peaceful = rng() % 2;  // longer games: the kings are spared when there is a choice
     for (int ply = 0; ply < 500; ++ply) {
         if (!same_position(p, g, true) || !round_trips(p, g, rng)) return;
         if (g.outcome().over()) { ++tally.ends[int(g.outcome().reason)]; return; }
         for (const Color c : {RED, BLACK}) {
-            const std::string want = g.fen(c == RED ? mixed::Viewer::Red : mixed::Viewer::Black);
+            const std::string want = g.fen(c == RED ? clownfish::Viewer::Red : clownfish::Viewer::Black);
             if (view[c].fen() != want) { fail("a player's fen should be " + want, view[c]); return; }
             if (!view[c].valid(&err)) { fail("a player's state: " + err, view[c]); return; }
         }
@@ -287,15 +287,15 @@ void random_game(Rng& rng, bool repetitive) {
         for (int k = pick(rng, 4); k > 0; --k) wrong += "RACPNBKracpnbk"[pick(rng, 14)];
         {
             Position c = p;
-            mixed::Game h = g;
+            clownfish::Game h = g;
             const bool dark = p.is_dark_move(m);
             const bool unseen = type_of(p.board[to_sq(m)]) == DARK && wrong.size() == std::size_t(4 + dark);
-            const bool mine = c.apply_token(wrong), theirs = h.play(wrong) == mixed::Verdict::Accepted;
+            const bool mine = c.apply_token(wrong), theirs = h.play(wrong) == clownfish::Verdict::Accepted;
             if (!unseen && mine != theirs) { fail("one side refuses " + wrong, p); return; }
         }
         if (!play(p, g, text)) return;
         for (const Color c : {RED, BLACK}) {
-            const std::string seen = g.record(g.plies() - 1, c == RED ? mixed::Viewer::Red : mixed::Viewer::Black);
+            const std::string seen = g.record(g.plies() - 1, c == RED ? clownfish::Viewer::Red : clownfish::Viewer::Black);
             if (!view[c].apply_token(seen, &err)) { fail("a player's move " + seen + " is refused: " + err, view[c]); return; }
         }
     }
@@ -345,7 +345,7 @@ bool random_loop(Rng& rng) {
         if (!p.set_fen(fen, &err)) return fail("refused " + fen + ": " + err, p);
         std::rotate(line.begin(), line.begin() + 1, line.end());
     }
-    mixed::Game g(fen);
+    clownfish::Game g(fen);
     for (int k = 0; k < 8; ++k) {
         const Move m = line[std::size_t(k % 4)];
         Move legal[MAX_MOVES];
@@ -388,7 +388,7 @@ void random_fens(Rng& rng) {
     std::string err;
     const bool mine = p.set_fen(fen, &err);
     try {
-        const mixed::Game g(fen);
+        const clownfish::Game g(fen);
         if (!mine) {
             if (err != "king outside its palace") { fail("refused " + fen + ": " + err, Position(p)); }
             return;
@@ -396,7 +396,7 @@ void random_fens(Rng& rng) {
         ++tally.accepted;
         if (same_position(p, g, true) && rng() % 4 == 0) {
             ++tally.perfts;
-            if (search::perft(p, 2) != mixed::perft_roles(g.position(), 2)) fail("perft 2 differs", p);
+            if (search::perft(p, 2) != clownfish::perft_roles(g.position(), 2)) fail("perft 2 differs", p);
         }
     } catch (const std::invalid_argument& e) {
         // The engine separates the fields at any white space, as in a UCI command, and also takes r for Red.
@@ -419,7 +419,7 @@ int main(int argc, char** argv) {
                 (unsigned long long)tally.open, (unsigned long long)tally.threats, failures);
     std::printf("  ends:");
     for (int r = 1; r < 8; ++r)
-        std::printf(" %s %llu", std::string(mixed::reason_name(mixed::Reason(r))).c_str(), (unsigned long long)tally.ends[r]);
+        std::printf(" %s %llu", std::string(clownfish::reason_name(clownfish::Reason(r))).c_str(), (unsigned long long)tally.ends[r]);
     std::printf("\n");
     int loops = 0;
     for (int64_t tries = 0; loops < 10 * games && tries < 400LL * games && failures <= 20; ++tries) loops += random_loop(rng);
@@ -427,15 +427,15 @@ int main(int argc, char** argv) {
     for (int r = 1; r < 8; ++r)
         for (int w = 0; w < 3; ++w)
             if (tally.loops[w][r])
-                std::printf(" %s/%s %llu", std::string(mixed::reason_name(mixed::Reason(r))).c_str(),
+                std::printf(" %s/%s %llu", std::string(clownfish::reason_name(clownfish::Reason(r))).c_str(),
                             w == 0 ? "draw" : w == 1 ? "red" : "black", (unsigned long long)tally.loops[w][r]);
     std::printf(" failures %d\n", failures);
     if (games >= 200)
-        for (const auto r : {mixed::Reason::PerpetualCheck, mixed::Reason::PerpetualChase, mixed::Reason::RepetitionLoss})
+        for (const auto r : {clownfish::Reason::PerpetualCheck, clownfish::Reason::PerpetualChase, clownfish::Reason::RepetitionLoss})
             for (int w = 1; w < 3; ++w)
                 if (!tally.loops[w][int(r)]) {
                     std::printf("FAIL no loop ended with %s for %s: the test is too weak\n",
-                                std::string(mixed::reason_name(r)).c_str(), w == 1 ? "red" : "black");
+                                std::string(clownfish::reason_name(r)).c_str(), w == 1 ? "red" : "black");
                     ++failures;
                 }
     for (int i = 0; i < 20 * games && failures <= 20; ++i) random_fens(rng);
@@ -443,9 +443,9 @@ int main(int argc, char** argv) {
                 (unsigned long long)tally.accepted, (unsigned long long)tally.perfts, failures);
     Position s;
     s.set_fen(START_FEN);
-    const mixed::Game start;
+    const clownfish::Game start;
     for (int d = 1; d <= 3; ++d) {
-        const uint64_t mine = search::perft(s, d), theirs = mixed::perft_roles(start.position(), d);
+        const uint64_t mine = search::perft(s, d), theirs = clownfish::perft_roles(start.position(), d);
         std::printf("start depth %d: perft %llu", d, (unsigned long long)mine);
         if (d < 3) {  // 150,158,996 leaves at depth 3
             uint64_t leaves = 0;

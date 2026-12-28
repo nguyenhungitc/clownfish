@@ -1,8 +1,8 @@
 #!/bin/sh
 
-# Gets the network of the engine, nets/mixed.nnue, from the hidden git ref
-# refs/assets/net: a commit that holds only mixed.nnue, published by
-# scripts/push_net.sh. The ref comes first: nets/mixed.nnue is also in
+# Gets the network of the engine, nets/clownfish.nnue, from the hidden git ref
+# refs/assets/net: a commit that holds only clownfish.nnue, published by
+# scripts/push_net.sh. The ref comes first: nets/clownfish.nnue is also in
 # git, and is replaced when the ref holds another network. The tests, the
 # tools, fishtest and the release archive use it. Run it from anywhere in a git
 # clone of the repository.
@@ -11,7 +11,7 @@
 # JQHNNZ01): the engine recognises the format by its first bytes, whatever the
 # file name.
 #
-# The ref is fetched from the remote origin, then from $MIXED_NET_REPO if
+# The ref is fetched from the remote origin, then from $CLOWNFISH_NET_REPO if
 # that is set (when origin is a fork without the ref, or cannot be fetched
 # without a prompt, e.g. over ssh with a key that has a passphrase), at every
 # run: the copy is replaced when the network of the ref changed. `git clone`
@@ -24,12 +24,12 @@
 # With --require, a missing or invalid network is an error (exit status 1).
 #
 # Environment variables:
-#   MIXED_NET_REF   the ref (default refs/assets/net)
-#   MIXED_NET_REPO  a repository fetched after origin (default: none)
+#   CLOWNFISH_NET_REF   the ref (default refs/assets/net)
+#   CLOWNFISH_NET_REPO  a repository fetched after origin (default: none)
 
-_filename="mixed.nnue"
-_ref="${MIXED_NET_REF:-refs/assets/net}"
-_repo="${MIXED_NET_REPO:-}"
+_filename="clownfish.nnue"
+_ref="${CLOWNFISH_NET_REF:-refs/assets/net}"
+_repo="${CLOWNFISH_NET_REPO:-}"
 
 root=$(cd "$(dirname "$0")/.." && pwd)
 cd "$root" || exit 1
