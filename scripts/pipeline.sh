@@ -65,7 +65,7 @@ cd "$ROOT" || exit 1                  # nets/, data/, runs/, logs/ live at the r
 usage() { sed -n '2,47p' "$0" | sed 's/^# \{0,1\}//'; cat <<'EOF'
 Options:
   -g, --gen N          Generation number of the current net (required, except --build-only, --test-telegram)
-      --source S       self | distill | ref (default: $SOURCE, else ref for -g 0 without a net, self otherwise)
+      --source S       self | distill | ref (default: $SOURCE, else ref for -g 0 without a net if there is a reference engine, self otherwise)
       --gen-only       Only: build, check, gen0 net, generate train + val data
       --train-only     Only: build, train, verify, SPRT, promote (on the data already there)
       --build-only     Only: build (build/pipeline), then exit
@@ -114,14 +114,14 @@ if [[ -z "${PYTHON:-}" ]]; then
   if [[ -x "$ROOT/.venv/bin/python" ]]; then PYTHON="$ROOT/.venv/bin/python"; else PYTHON=python3; fi
 fi
 [[ -x "$ROOT/.venv/bin/cmake" ]] && PATH="$ROOT/.venv/bin:$PATH"   # the pip CMake of scripts/setup_env.sh (system one too old)
-: "${TG_BOT_TOKEN:=}"; : "${TG_CHAT_ID:=}"; : "${TG_EPOCH_EVERY:=5}"; : "${TG_NAME:=$(hostname -s 2>/dev/null || hostname)}"
+: "${TG_BOT_TOKEN:=}"; : "${TG_CHAT_ID:=}"; : "${TG_EPOCH_EVERY:=1}"; : "${TG_NAME:=$(hostname -s 2>/dev/null || hostname)}"
 : "${BUILD_ARCH:=native}"         # native | portable | a -march value (x86-64-v3, ...)
 : "${BUILD_OPTS:=}"               # more CMake options, e.g. "-DCLOWNFISH_LTO=ON"
 : "${INIT_NET:=}"                 # gen0 net (default: nets/clownfish.nnue, fetched by scripts/net.sh)
 # reference engine
-: "${JIEQI_DIR:=$ROOT/jieqi}"
-: "${REF_ENGINE:=$JIEQI_DIR/ref-engine}"
-: "${REF_NET=$(ls "$JIEQI_DIR"/ref-engine*.nnue 2>/dev/null | sort | tail -1)}"  # sent as EvalFile; empty: none
+: "${REF_DIR:=$ROOT/reference}"
+: "${REF_ENGINE:=$REF_DIR/ref-engine}"
+: "${REF_NET=$(ls "$REF_DIR"/ref-engine*.nnue 2>/dev/null | sort | tail -1)}"  # sent as EvalFile; empty: none
 : "${REF_OPTS=}"                  # its UCI options, as Name=Value,Name=Value
 : "${REF_NAME:=$(basename "$REF_ENGINE")}"
 : "${REF_GEN_NODES:=10000}"       # nodes per move when it plays the games (--source ref)
@@ -143,7 +143,7 @@ fi
 : "${LABEL_WORKERS:=}"            # empty = auto: cores - 1
 : "${SEED_BASE:=}"                # empty = derived from the generation and the tag
 # training
-: "${EPOCHS:=10}"; : "${LR:=}"; : "${LAMBDA:=0.7}"
+: "${EPOCHS:=3}"; : "${LR:=}"; : "${LAMBDA:=0.7}"
 : "${BATCH_SIZE:=}"               # empty = from the GPU memory (hw_probe.py)
 : "${TRAIN_FROM:=0}"              # first generation whose data is trained on
 : "${TRAIN_WINDOW:=0}"            # >0: only the data of the last N generations

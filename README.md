@@ -430,7 +430,7 @@ from the current one:
 printf 'selfplay evalfile nets/clownfish.nnue games 20000 nodes 5000 threads 8 out data/gen0.bin\nquit\n' | build/clownfish
 printf 'selfplay evalfile nets/clownfish.nnue games 500 nodes 5000 threads 8 seed 7 out data/val0.bin\nquit\n' | build/clownfish
 python3 train/train.py data/gen0.bin --val-file data/val0.bin --init nets/clownfish.nnue \
-    --wt 0 --ws 0.7 --wr 0.3 --epochs 10 --out runs/gen1
+    --wt 0 --ws 0.7 --wr 0.3 --epochs 3 --out runs/gen1
 ```
 
 * The first network is made without `--init`, from games that the hand-written

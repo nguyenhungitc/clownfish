@@ -19,7 +19,7 @@ The rest of this file is about training: `pipeline.sh` and `autotune.sh`.
 The **reference engine** ("ref-engine" in file names and messages) is another
 Jieqi engine, stronger than the current network, used as a teacher and a
 yardstick: any UCI engine that speaks Clownfish's FEN and move notation (a
-third-party engine, an older Clownfish build, ...). The scripts never depend on
+third-party engine, an older Clownfish build, ...). By default there is none (`REF_MODE=off`). The scripts never depend on
 which engine it is: switching to another one, or running without one
 (`REF_MODE`, section 4.2), only changes the configuration (section 4.8).
 
@@ -59,8 +59,8 @@ scripts/setup_env.sh               # check, install what is missing
 scripts/setup_env.sh --check       # only check (exit 1 if something is missing)
 scripts/setup_env.sh --no-torch    # without PyTorch
 ```
-- Optional: a reference engine (with its network) in `jieqi/`
-  (`jieqi/ref-engine`, `jieqi/ref-engine*.nnue`), or anywhere with
+- Optional: a reference engine (with its network) in `reference/`
+  (`reference/ref-engine`, `reference/ref-engine*.nnue`), or anywhere with
   `REF_ENGINE` / `REF_NET`.
 - Optional: a Telegram bot for reports (`TG_BOT_TOKEN`, `TG_CHAT_ID`).
 
@@ -193,9 +193,9 @@ generation, until the stop rule of 4.5.
 
 | REF_MODE | Stages | The reference engine |
 | --- | --- | --- |
-| `teach` (default) | ref → distill → self | plays gen0's games, scores the distill data, measures every net |
+| `teach` | ref → distill → self | plays gen0's games, scores the distill data, measures every net |
 | `measure` | self | only measures every new net |
-| `off` | self | not used (no `REF_ENGINE` needed) |
+| `off` (default) | self | not used (no `REF_ENGINE` needed) |
 
 - **ref** (gen0): the reference engine plays and scores `GEN0_GAMES` games;
   the starting net (`INIT_NET` or `nets/clownfish.nnue`) is trained further on
@@ -206,7 +206,9 @@ generation, until the stop rule of 4.5.
   scores. Ends when a new net is within `NEAR_REF_ELO` of the reference
   engine, or after `DISTILL_PATIENCE` failures in a row at level
   `DISTILL_LEVEL_CAP`.
-- **self**: the net plays and scores its own games (`SELF_NODES`).
+- **self**: the net plays and scores its own games (`SELF_NODES`). Without any
+  net, the hand-written evaluation plays gen0, and the first net, trained from
+  scratch on its games, must beat it by SPRT.
 
 ### 4.3. One round
 
@@ -292,7 +294,7 @@ Set `REF_ENGINE`, `REF_NET`, `REF_OPTS` and `REF_NAME` in pipeline.env. The
 Elo values are per reference engine: with another `REF_NAME` every net is
 measured again, and its score scale is fitted again (`data/REF_NAME.scale`).
 Use `TRAIN_MIN_GEN` to leave out data scored by the old one. Without a
-reference engine, set `REF_MODE=off` in autotune.env.
+reference engine, leave `REF_MODE=off` in autotune.env.
 
 ### 4.9. Examples
 
@@ -376,10 +378,11 @@ gen0 is a copy of that net, gen1 is trained from it and must beat it by SPRT.
 in pipeline.env. To start from the published net again, remove the line and
 run `scripts/net.sh`.
 
-**With the reference engine** (in `jieqi/`, or `REF_ENGINE` in pipeline.env):
+**With a reference engine** (in `reference/`, or `REF_ENGINE` in pipeline.env;
+set `REF_MODE=teach` in autotune.env):
 
 ```sh
-scripts/autotune.sh --full     # back from --self: REF_MODE of autotune.env (teach: stages ref → distill → self)
+scripts/autotune.sh --full     # if the run was started with --self: back to the REF_MODE of autotune.env
 ```
 
 `REF_MODE=measure` in autotune.env keeps self-play data and only measures
@@ -408,7 +411,7 @@ tracked by git):
 | `runs/` | `genN/` trainer output, `sprt-genN-*` SPRT matches, `ref-*` reference engine games |
 | `logs/` | `pipeline-genN.log`, build, difftest and match logs |
 | `autotune/` | state, results, decisions, report of autotune.sh |
-| `jieqi/` | the reference engine and its network (by default) |
+| `reference/` | the reference engine and its network (by default) |
 
 ## 6. Troubleshooting
 
@@ -420,7 +423,7 @@ tracked by git):
   lists as root, then run again.
 - `no current net nets/genN.nnue`: run `scripts/net.sh` (or set `INIT_NET`),
   or start with `--source ref`.
-- `reference engine … not found`: put it in `jieqi/`, set `REF_ENGINE`, or
+- `reference engine … not found`: put it in `reference/`, set `REF_ENGINE`, or
   `REF_MODE=off`.
 - `native ABI version mismatch`: an old referee library from another build;
   `pipeline.sh` rebuilds `build/pipeline/` itself, other build directories
