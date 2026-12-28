@@ -203,6 +203,10 @@ option(CLOWNFISH_REFEREE_SANITIZE "Address/UB sanitizers for the referee" OFF)
 add_subdirectory(tools/native)
 add_executable(clownfish_difftest tests/difftest.cpp)
 target_link_libraries(clownfish_difftest PRIVATE clownfish_core clownfish_referee)
+# The search's odds and mates against the rules (tests/searchtest.cpp).
+add_executable(clownfish_searchtest tests/searchtest.cpp)
+target_link_libraries(clownfish_searchtest PRIVATE clownfish_core)
+target_compile_options(clownfish_searchtest PRIVATE -Wall -Wextra)
 # The test of the threat features and of the incremental update of a net that has them (tests/threat_test.cpp).
 add_executable(clownfish_threattest tests/threat_test.cpp)
 target_link_libraries(clownfish_threattest PRIVATE clownfish_core)

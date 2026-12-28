@@ -63,9 +63,10 @@ step() {  # step NAME COMMAND...: run, keep the output in $LOG/NAME.log, record 
 
 build() {  # the engine, the differential test and the referee's shared library (BUILD/lib)
     run cmake -S . -B "$BUILD" -DCMAKE_BUILD_TYPE=Release ${CMAKE_OPTIONS:-} &&
-    run cmake --build "$BUILD" -j "$JOBS" --target clownfish clownfish_difftest clownfish_threattest clownfish_rules jqnz_tool
+    run cmake --build "$BUILD" -j "$JOBS" --target clownfish clownfish_difftest clownfish_searchtest clownfish_threattest clownfish_rules jqnz_tool
 }
 difftest() { run "$BUILD/clownfish_difftest" "$DIFFTEST_GAMES" "$DIFFTEST_SEED"; }
+searchtest() { run "$BUILD/clownfish_searchtest"; }  # chance nodes and mates of the search against the rules
 perft() {
     local out
     out=$(printf 'position startpos\nperft 1\nperft 2\nperft 3\nquit\n' | run "$BUILD/clownfish") || return 1
@@ -141,6 +142,7 @@ step build               build
 step "difftest-$DIFFTEST_GAMES" difftest
 step perft-1-2-3         perft
 step bench               bench
+step searchtest          searchtest
 step invalid-input       invalid_input
 step reprosearch         reprosearch
 step random-games        random_games

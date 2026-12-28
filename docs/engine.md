@@ -184,3 +184,4 @@ xxxxkxxxx/9/1x5x1/x1x1x1x1x/9/9/X1X1X1X1X/1X5X1/9/XXXXKXXXX w R2A2C2P5N2B2r2a2c2
 - `tests/invalid_input.py`: 7 fields, a pool that is too small, bad counters, letters read by position.
 - Cases worth adding for the engine itself: the 80th quiet move leaves the king open (draw); exactly one safe capture or reveal with the counter at 10; capturing
   the enemy's last face-down piece while its counter is 10; a side with 20 or more pieces; `go` when checkmated still returns a legal move.
+- `tests/searchtest.cpp`: a move that reveals something is worth the mean over its outcomes, each made on the board and searched by itself; mates of up to three plies hold whatever is revealed.

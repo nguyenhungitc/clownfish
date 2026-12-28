@@ -90,11 +90,9 @@ jobs:
         run: |
           cmake -S . -B build -DCLOWNFISH_SANITIZE=ON -DCLOWNFISH_NATIVE=OFF \
             -DCMAKE_CXX_FLAGS="-march=x86-64-v3 -DJQ_VERIFY_LEGAL"
-          cmake --build build -j"$(nproc)" --target clownfish clownfish_difftest clownfish_threattest
-      # Not `bench`: its fourth position is a malformed FEN (17 red pieces) that
-      # set_fen leaves half-parsed, and the search of it reads an empty history
-      # (a known defect the bench signature rests on). The searches here start
-      # from the start position and from a game position, on one thread then two.
+          cmake --build build -j"$(nproc)" --target clownfish clownfish_difftest clownfish_searchtest clownfish_threattest
+      # The searches start from the start position and from a game position, on
+      # one thread then two.
       - name: Search, one thread then two
         shell: bash
         run: |
@@ -133,6 +131,8 @@ jobs:
         run: python3 tests/ponder_smoke.py build/clownfish "$PWD/nets/clownfish.nnue"
       - name: Differential test
         run: build/clownfish_difftest 200 "${{ github.run_number }}"
+      - name: Search test
+        run: build/clownfish_searchtest 200 "${{ github.run_number }}"
 
   universal:
     name: Universal binary (${{ matrix.arch }})
