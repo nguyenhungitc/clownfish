@@ -131,6 +131,7 @@ play_smoke() {  # the local board (tools/play.py): two games over HTTP, no hidde
 fishtest_smoke() { CLOWNFISH_NATIVE_LIBRARY="$BUILD/lib/libclownfish_rules.so" run python3 tests/fishtest_smoke.py "$BUILD/clownfish"; }
 # the training records read back and replayed with the referee
 record_test() { CLOWNFISH_NATIVE_LIBRARY="$BUILD/lib/libclownfish_rules.so" run python3 tests/record_test.py "$BUILD/clownfish"; }
+slow_reader() { run python3 tests/slow_reader.py "$BUILD/clownfish"; }  # every line is printed once
 train_smoke() { run "$PYTHON" tests/train_smoke.py "$BUILD/clownfish" --jqnz "$BUILD/jqnz_tool"; }  # needs PyTorch, else skipped
 
 echo "repository $ROOT"
@@ -150,6 +151,7 @@ step hnn-smoke           hnn_smoke
 step threat-test         threat_test
 step evalfile-smoke      evalfile_smoke
 step ponder-smoke        ponder_smoke
+step slow-reader         slow_reader
 step referee-smoke       referee_smoke
 step clownfish-referee    clownfish_referee
 step clownfish-uci        clownfish_uci
