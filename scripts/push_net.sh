@@ -28,8 +28,8 @@ ref="${CLOWNFISH_NET_REF:-refs/assets/net}"
 
 m=$(head -c 8 "$file" 2> /dev/null | od -An -c | tr -d ' \n')
 case $m in
-  JQHNNUE1|JQHNNL01|JQHNNZ01) ;;
-  *) echo "Error: $file is not a network (HNN: JQHNNUE1, JQHNNL01, JQHNNZ01)." >&2; exit 1 ;;
+  CLOWNNN1|CLOWNNL1|CLOWNNZ1) ;;
+  *) echo "Error: $file is not a network (HNN: CLOWNNN1, CLOWNNL1, CLOWNNZ1)." >&2; exit 1 ;;
 esac
 
 # git runs in the repository, whatever the current directory

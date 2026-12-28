@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Smoke test of the HNN evaluator (src/hnn/): writes a small net of pseudo-random weights in the raw JQHNNUE1
+"""Smoke test of the HNN evaluator (src/hnn/): writes a small net of pseudo-random weights in the raw CLOWNNN1
 format, loads it and compares the static evaluation of the positions of one game with reference values for the
 same file, computed by the evaluator's original implementation. Then the same with the net plus threat features (a
-JQT1THR1 trailer of 64 lanes; reference values of train/hnn_ref.py). With --print the values are printed instead of
+CLOWNTH1 trailer of 64 lanes; reference values of train/hnn_ref.py). With --print the values are printed instead of
 checked.
 
     python3 tests/hnn_smoke.py build/clownfish
@@ -46,7 +46,7 @@ def write_net(path, threats=False):
         return [lo + next(g) % span for _ in range(n)]
 
     with open(path, "wb") as f:
-        f.write(b"JQHNNUE1" + struct.pack("<8I", 1, W, NFEAT, SCHEME, 16, 16, 16, 32))
+        f.write(b"CLOWNNN1" + struct.pack("<8I", 1, W, NFEAT, SCHEME, 16, 16, 16, 32))
         f.write(struct.pack(f"<{W}h", *ints(W, -30, 119)))
         for _ in range(NFEAT):
             f.write(struct.pack(f"<{W}h", *ints(W, -24, 24)))
@@ -62,7 +62,7 @@ def write_net(path, threats=False):
             g = lcg(20261201)
             block = bytes((next(g) % 25 - 12) & 0xFF for _ in range(THR_BLOCK))
             n = THR_DIMS * THR_WT
-            f.write(b"JQT1THR1" + struct.pack("<4I", THR_DIMS, THR_WT, 0, 0) + (block * (n // THR_BLOCK + 1))[:n])
+            f.write(b"CLOWNTH1" + struct.pack("<4I", THR_DIMS, THR_WT, 0, 0) + (block * (n // THR_BLOCK + 1))[:n])
 
 
 def evals(engine, net):

@@ -53,6 +53,7 @@ def main():
         testnet = tmp / "testnet.hnn"
         subprocess.run([sys.executable, str(ROOT / "tests/testnet.py"), str(testnet)], check=True, capture_output=True)
         (cwd / "garbage.nnue").write_text("not a network\n")
+        (cwd / "foreign.hnn").write_bytes(b"JQHNNUE1" + testnet.read_bytes()[8:])  # the same layout, for other rules
 
         _, out = run(exe, ["compiler"], cwd)
         embedded = "embedded network none" not in out
@@ -82,7 +83,8 @@ def main():
 
         lines, _ = run(exe, [f"setoption name EvalFile value {testnet}"], cwd)
         check("EvalFile names a network", len(lines) == 1 and lines[0].startswith(f"EvalFile loaded {testnet} ("), lines)
-        for what, value in (("a missing file", str(tmp / "missing.nnue")), ("a file that is not a network", "garbage.nnue")):
+        for what, value in (("a missing file", str(tmp / "missing.nnue")), ("a file that is not a network", "garbage.nnue"),
+                            ("a network for other rules", "foreign.hnn")):
             lines, _ = run(exe, [f"setoption name EvalFile value {value}"], cwd)
             check(f"EvalFile names {what}",
                   len(lines) == 2 and lines[0].startswith("EvalFile load failed") and falls_back(lines[1:]), lines)

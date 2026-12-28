@@ -219,7 +219,7 @@ spec_opts() {  # spec_opts "A=1,B=2" "EvalFile=x": a match.py option list
   for a in "$@"; do [[ -n "$a" ]] && out="${out:+$out,}$a"; done
   printf '%s' "$out"
 }
-is_net() { [[ -s "$1" ]] && case "$(head -c 8 "$1" | od -An -c | tr -d ' \n')" in JQHNNUE1|JQHNNL01|JQHNNZ01) true ;; *) false ;; esac; }
+is_net() { [[ -s "$1" ]] && case "$(head -c 8 "$1" | od -An -c | tr -d ' \n')" in CLOWNNN1|CLOWNNL1|CLOWNNZ1) true ;; *) false ;; esac; }
 
 # ----------------------------------------------------------------------------- hardware
 eval "$("$PYTHON" scripts/hw_probe.py "$ROOT")" || fail "hw_probe.py failed"

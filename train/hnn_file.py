@@ -1,10 +1,10 @@
-"""Reads and writes the HNN net file (JQHNNUE1, src/hnn/hnnue.h) as float weights, with numpy only.
+"""Reads and writes the HNN net file (CLOWNNN1, src/hnn/hnnue.h) as float weights, with numpy only.
 
 The trainer (train.py) exports its weights by rounding them to the file's integer scales; read() divides by the same
 scales, so read() then write() gives back the same bytes, and a net trained from what read() returns starts exactly
 from the net of the file (train.py --init NET.hnn or NET.nnue). The versions the engine reads (src/hnn/hnnue.cpp):
 1 (standard head L1 16, L2 32) and 3 (other heads: L1 16|32, L2 32|64, squared L2), either one with or without the
-threat features of a JQT1THR1 trailer ("JQT1THR1", <4I dims Wt 0 0, int8 rows dims x Wt; train/threats.py).
+threat features of a CLOWNTH1 trailer ("CLOWNTH1", <4I dims Wt 0 0, int8 rows dims x Wt; train/threats.py).
 
   d = read("best.hnn")   # dict: version, W, scheme, L1, L2, sq2, ft_bias, ft, l1w, l1b, l2w, l2b, ow, ob,
                          #       thr_w (threat rows (dims, Wt), or None)
@@ -14,11 +14,11 @@ import struct
 
 import numpy as np
 
-MAGIC = b"JQHNNUE1"
+MAGIC = b"CLOWNNN1"
 NPSQT = 16
 NST = 16
 KB_OF_SCHEME = [1, 3, 2, 6]
-THR_MAGIC = b"JQT1THR1"
+THR_MAGIC = b"CLOWNTH1"
 THR_DIMS = 91521  # threats.DIMS (kept here so that this file needs numpy only)
 
 
@@ -33,7 +33,7 @@ def l2_inputs(l1):
 def read(path):
     b = open(path, "rb").read()
     if b[:8] != MAGIC:
-        raise ValueError(f"{path}: not a raw HNN net (JQHNNUE1); decompress a .nnue first (tools/hnn/jqnz_tool d)")
+        raise ValueError(f"{path}: not a raw HNN net (CLOWNNN1); decompress a .nnue first (tools/hnn/jqnz_tool d)")
     version, W, nf, scheme, npsqt, nst, l1, l2 = struct.unpack_from("<8I", b, 8)
     if version not in (1, 3) or npsqt != NPSQT or nst != NST or scheme > 3 or nf != nfeat(scheme):
         raise ValueError(f"{path}: unsupported HNN header (version {version}, W {W}, scheme {scheme})")

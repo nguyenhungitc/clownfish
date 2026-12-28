@@ -131,7 +131,7 @@ binary (CMake `CLOWNFISH_EMBED_NET`; without the file CMake warns and the binary
 embeds none). The engine loads the file `EvalFile` names first (by default
 `clownfish.nnue` in the working directory or next to the binary) and falls back
 on the embedded network (see [Network](./README.md#network)). Networks of other
-engines and xiangqi networks do not work; a jieqi network of the same format loads but plays badly.
+engines do not work.
 
 The default build is for the build machine (`-march=native`). The published
 binaries are universal binaries for Linux x86-64 and arm64

@@ -16,7 +16,7 @@
   along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-// JQT1: "full threat" input features (attacker -> victim pairs) for the network, engine side.
+// Threats: "full threat" input features (attacker -> victim pairs) for the network, engine side.
 //
 // A feature is an attack (attacker piece, from) -> (victim piece, to) that is active in the position, oriented to a
 // perspective P (P's home rank = rank 0, mirrored left-right with the HNN king-bucket mirror flag) and coloured

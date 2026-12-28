@@ -7,8 +7,8 @@
 # the release archive use. Run it from anywhere in a git clone of the
 # repository.
 #
-# The network is an HNN net, raw (JQHNNUE1) or compressed (JQHNNL01 /
-# JQHNNZ01): the engine recognises the format by its first bytes, whatever the
+# The network is an HNN net, raw (CLOWNNN1) or compressed (CLOWNNL1 /
+# CLOWNNZ1): the engine recognises the format by its first bytes, whatever the
 # file name.
 #
 # The ref is fetched from the remote origin, then from $CLOWNFISH_NET_REPO if
@@ -18,8 +18,8 @@
 # itself does not fetch this ref. When the ref cannot be fetched (no
 # connection), an existing copy is kept.
 #
-# No other repository is asked: a network trained for jieqi has the same format
-# but does not fit mixed jieqi, and the engine cannot tell.
+# No other repository is asked: the networks of other engines have other first
+# bytes, and the engine refuses them.
 #
 # With --require, a missing or invalid network is an error (exit status 1).
 #
@@ -36,12 +36,12 @@ cd "$root" || exit 1
 mkdir -p nets
 _dest="nets/$_filename"
 
-# A network the engine reads: an HNN net (JQHNNUE1, JQHNNL01, JQHNNZ01)
+# A network the engine reads: an HNN net (CLOWNNN1, CLOWNNL1, CLOWNNZ1)
 is_valid() {
   [ -s "$1" ] || return 1
   _m=$(head -c 8 "$1" | od -An -c | tr -d ' \n')
   case $_m in
-    JQHNNUE1|JQHNNL01|JQHNNZ01) return 0 ;;
+    CLOWNNN1|CLOWNNL1|CLOWNNZ1) return 0 ;;
   esac
   return 1
 }
@@ -67,7 +67,7 @@ fetch_network() {
     rm -f "$_tmp"
     if fetch_quiet "$_remote" "+$_ref:$_ref" && git cat-file blob "$_ref:$_filename" > "$_tmp" 2> /dev/null; then
       if ! is_valid "$_tmp"; then
-        echo "Note: $_filename of $_ref of $_remote is not a network this engine reads (HNN: JQHNNUE1, JQHNNL01, JQHNNZ01)."
+        echo "Note: $_filename of $_ref of $_remote is not a network this engine reads (HNN: CLOWNNN1, CLOWNNL1, CLOWNNZ1)."
         continue
       fi
       if cmp -s "$_tmp" "$_dest"; then

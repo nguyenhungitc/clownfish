@@ -35,9 +35,9 @@
 // first Wt lanes of the accumulator (no PSQT). A move's attack changes are generated from the bitboards before it
 // (make_delta) and applied with the move's piece-square changes (update); a refresh adds all active rows.
 //
-// File "JQHNNUE1": 8-byte magic, <8I version(1) W nfeat kbScheme npsqt(16) nstacks(16) l1(16) l2(32),
+// File "CLOWNNN1": 8-byte magic, <8I version(1) W nfeat kbScheme npsqt(16) nstacks(16) l1(16) l2(32),
 // then int16 ftB[W], int16 ftW[nfeat][W], int32 psqt[nfeat][16], then 16 stacks exactly as JQSNNUE1; then, for a
-// net with threat features, the trailer "JQT1THR1", <4I dims (thr::DIMS) Wt 0 0, int8 rows[dims][Wt] (Wt a multiple
+// net with threat features, the trailer "CLOWNTH1", <4I dims (thr::DIMS) Wt 0 0, int8 rows[dims][Wt] (Wt a multiple
 // of 32 up to W).
 #pragma once
 #include "position.h"
@@ -85,9 +85,9 @@ int threat_width();  // their row width Wt (0 without them)
 void refresh_nocache(const Position& pos, Acc& acc);
 
 bool is_hnn_file(const std::string& path);
-bool load(const std::string& path, std::string* error);  // raw .hnn or a JQHNNL01/JQHNNZ01 compressed net
+bool load(const std::string& path, std::string* error);  // raw .hnn or a CLOWNNL1/CLOWNNZ1 compressed net
 bool load_buffer(const uint8_t* data, std::size_t size, std::string* error);  // same, from memory
-// Last successful load: container ("raw", "JQHNNL01", "JQHNNZ01"), file bytes, decoded bytes, decode time (ms).
+// Last successful load: container ("raw", "CLOWNNL1", "CLOWNNZ1"), file bytes, decoded bytes, decode time (ms).
 struct LoadInfo { std::string fmt = "raw"; std::size_t fileBytes = 0, rawBytes = 0; double decodeMs = 0; std::string rawMd5; };  // rawMd5: of the decoded bytes
 const LoadInfo& last_load();
 void unload();

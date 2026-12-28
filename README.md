@@ -45,19 +45,19 @@ The repository also contains:
 ## Network
 
 The engine evaluates with an HNN network: a raw `.hnn` file (magic
-`JQHNNUE1`) or a compressed `.nnue` (`JQHNNL01`, `JQHNNZ01`), recognised by its
+`CLOWNNN1`) or a compressed `.nnue` (`CLOWNNL1`, `CLOWNNZ1`), recognised by its
 first bytes whatever the file name. A network may have threat features (a
-`JQT1THR1` trailer, see [Network](#network-srchnn) below), which make the file
+`CLOWNTH1` trailer, see [Network](#network-srchnn) below), which make the file
 much larger: 91,521 × Wt bytes more, 11.7 MB for Wt = 128. `jqnz_tool z`
-(`JQHNNZ01`) packs such a network smallest but takes about 1.5 s to decode it
-at every load; `jqnz_tool leb` (`JQHNNL01`) keeps the trailer as it is and
+(`CLOWNNZ1`) packs such a network smallest but takes about 1.5 s to decode it
+at every load; `jqnz_tool leb` (`CLOWNNL1`) keeps the trailer as it is and
 decodes in about 0.1 s.
 
 The official network, `clownfish.nnue`, is published as the single file of the
 hidden git ref `refs/assets/net` of this repository (by
 `scripts/push_net.sh`), apart from the history of the code.
 `scripts/net.sh` fetches it to `nets/clownfish.nnue` (a local copy,
-ignored by git; networks trained for jieqi do not fit this engine), where the checks, the tools, fishtest, the build (which
+ignored by git; the engine refuses the networks of other engines), where the checks, the tools, fishtest, the build (which
 embeds it) and the release archive take it:
 
 ```sh

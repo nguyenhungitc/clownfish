@@ -2,7 +2,7 @@
 
 A jieqi network is **not usable** for this variant: the pool features keep their layout but change
 their meaning, and a face-down piece is worth something quite different. It may serve as a starting point for training, since the face-up part is still roughly
-right; this has not been measured.
+right; this has not been measured. The files have their own first bytes (`CLOWNNN1`), so the engine and the trainer refuse a jieqi network as it is.
 
 ## Inputs (`src/hnn/hnnue.*`)
 

@@ -16,12 +16,12 @@
   along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-// jqnz.h - self-contained lossless compression for JQHNNUE1 (.hnn) nets (no external libraries).
+// jqnz.h - self-contained lossless compression for CLOWNNN1 (.hnn) nets (no external libraries).
 //
 // Two container formats, both decode to the *exact* original .hnn bytes (size + CRC32 checked):
-//   "JQHNNL01"  signed LEB128 of the FT biases, FT weights and PSQT
+//   "CLOWNNL1"  signed LEB128 of the FT biases, FT weights and PSQT
 //               (each block "COMPRESSED_LEB128" + u32 byte count + LEB128 stream), rest stored raw.
-//   "JQHNNZ01"  context-modelled adaptive binary range coding (LZMA-style coder, two-rate counters) of every
+//   "CLOWNNZ1"  context-modelled adaptive binary range coding (LZMA-style coder, two-rate counters) of every
 //               section: FT weights are predicted from the same channel of the other king bucket and of the
 //               neighbouring squares of the same piece plane (per-plane integer coefficients fitted by the
 //               packer), residuals coded with contexts from the channel's running scale and local activity.
@@ -75,7 +75,7 @@ constexpr int NSQ = 90, PIECE_FEATS = 16 * NSQ, URN_FEATS = 30, NPSQT = 16, NSTA
 
 JQNZ_NOINLINE inline bool layout(const uint8_t* b, size_t n, Layout& L, std::string* err) {
     auto fail = [&](const char* m) { if (err) *err = m; return false; };
-    if (n < 40 || std::memcmp(b, "JQHNNUE1", 8) != 0) return fail("jqnz: not a JQHNNUE1 net");
+    if (n < 40 || std::memcmp(b, "CLOWNNN1", 8) != 0) return fail("jqnz: not a CLOWNNN1 net");
     uint32_t h[8];
     std::memcpy(h, b + 8, sizeof h);
     static const int KB[4] = {1, 3, 2, 6};
@@ -289,7 +289,7 @@ struct IntCoder<Dec> {
 inline int qlog(uint32_t x) { return x ? 32 - __builtin_clz(x) : 0; }  // 0..32
 
 // ------------------------------------------------------------------------------------------------------------------
-// The JQHNNZ01 model. Encoder and decoder run the same code (template on the coder); `Io` either reads the original
+// The CLOWNNZ1 model. Encoder and decoder run the same code (template on the coder); `Io` either reads the original
 // values (encoder) or writes them (decoder).
 // ------------------------------------------------------------------------------------------------------------------
 constexpr int SCALE_Q = 14, ACT_Q = 12;     // context quantisation levels
@@ -520,7 +520,7 @@ inline bool encode_leb(const std::vector<uint8_t>& raw, std::vector<uint8_t>& ou
     Layout L;
     if (!layout(raw.data(), raw.size(), L, err)) return false;
     out.clear();
-    out.insert(out.end(), {'J', 'Q', 'H', 'N', 'N', 'L', '0', '1'});
+    out.insert(out.end(), {'C', 'L', 'O', 'W', 'N', 'N', 'L', '1'});
     put32(out, uint32_t(raw.size()));
     put32(out, crc32(raw.data(), raw.size()));
     out.insert(out.end(), raw.begin(), raw.begin() + long(L.hdr));
@@ -546,7 +546,7 @@ inline bool encode_z(const std::vector<uint8_t>& raw, std::vector<uint8_t>& out,
     std::memcpy(w0.data(), raw.data() + L.ftW, 2 * w0.size());
     std::vector<Coefs> cf = fit_coefs(L, w0.data(), dead.data());
     out.clear();
-    out.insert(out.end(), {'J', 'Q', 'H', 'N', 'N', 'Z', '0', '1'});
+    out.insert(out.end(), {'C', 'L', 'O', 'W', 'N', 'N', 'Z', '1'});
     put32(out, uint32_t(raw.size()));
     put32(out, crc32(raw.data(), raw.size()));
     out.insert(out.end(), raw.begin(), raw.begin() + long(L.hdr));
@@ -576,14 +576,14 @@ inline bool encode_z(const std::vector<uint8_t>& raw, std::vector<uint8_t>& out,
 }
 
 inline bool is_compressed(const uint8_t* p, size_t n) {
-    return n >= 8 && (std::memcmp(p, "JQHNNL01", 8) == 0 || std::memcmp(p, "JQHNNZ01", 8) == 0);
+    return n >= 8 && (std::memcmp(p, "CLOWNNL1", 8) == 0 || std::memcmp(p, "CLOWNNZ1", 8) == 0);
 }
 
-// Decode a JQHNNL01 / JQHNNZ01 container back to the original .hnn bytes.
+// Decode a CLOWNNL1 / CLOWNNZ1 container back to the original .hnn bytes.
 inline bool decode(const uint8_t* in, size_t n, std::vector<uint8_t>& raw, std::string* err) {
     auto fail = [&](const char* m) { if (err) *err = m; return false; };
     if (n < 16 + 40 || !is_compressed(in, n)) return fail("jqnz: not a compressed net");
-    const bool z = in[5] == 'Z';
+    const bool z = std::memcmp(in, "CLOWNNZ1", 8) == 0;
     const uint32_t size = get32(in + 8), crc = get32(in + 12);
     if (size < 40 || size > (1u << 30)) return fail("jqnz: bad size");
     raw.assign(size, 0);

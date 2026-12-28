@@ -54,7 +54,7 @@ int main(int argc, char** argv) {
             ok = ok && jqnz::decode(out.data(), out.size(), back, &err);
             auto t2 = now();
             std::printf("%s: %zu -> %zu bytes (%.2f%%, ratio %.3f) encode %.1f ms decode %.1f ms roundtrip %s %s\n",
-                        k ? "JQHNNZ01" : "JQHNNL01", in.size(), out.size(), 100.0 * out.size() / in.size(),
+                        k ? "CLOWNNZ1" : "CLOWNNL1", in.size(), out.size(), 100.0 * out.size() / in.size(),
                         double(in.size()) / out.size(), ms(t0, t1), ms(t1, t2), ok && back == in ? "IDENTICAL" : "FAIL", err.c_str());
         }
         return 0;

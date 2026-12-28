@@ -17,7 +17,7 @@
 */
 
 // The network evaluation: the HNN evaluator of src/hnn/ (hnnue.h: inputs, head and file format), trained by
-// train/train.py. EvalFile takes a raw JQHNNUE1 net (.hnn) or a JQHNNL01 / JQHNNZ01 compressed one (.nnue),
+// train/train.py. EvalFile takes a raw CLOWNNN1 net (.hnn) or a CLOWNNL1 / CLOWNNZ1 compressed one (.nnue),
 // recognised by its magic. Without a net the search uses the classical evaluation (eval.h).
 #pragma once
 #include "hnn/hnnue.h"

@@ -20,7 +20,7 @@ from pathlib import Path
 
 NET_NAME = "clownfish.nnue"  # the default network: clownfish.nnue of the hidden ref refs/assets/net
 # Networks the engine reads (EvalFile): HNN nets, raw (.hnn) or compressed (.nnue)
-NET_MAGICS = (b"JQHNNUE1", b"JQHNNL01", b"JQHNNZ01")
+NET_MAGICS = (b"CLOWNNN1", b"CLOWNNL1", b"CLOWNNZ1")
 NET_SUFFIXES = (".hnn", ".nnue")
 
 

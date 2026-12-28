@@ -3,7 +3,7 @@
 
 The net: king-bucketed piece-square features + 30 urn thresholds (no face-down variant doubling), the head
 (pairwise FT product, 16 layer stacks by piece count x face-down pieces, W -> 16 -> [sqr, crelu] -> 32 -> 1 + skip,
-16-bucket PSQT, post-processing). Exported as a raw JQHNNUE1 file (best.hnn, last.hnn) that EvalFile takes as it is;
+16-bucket PSQT, post-processing). Exported as a raw CLOWNNN1 file (best.hnn, last.hnn) that EvalFile takes as it is;
 tools/hnn/jqnz_tool z packs it into the smaller compressed .nnue.
 
 Target in win-probability space: wt * sigmoid(teacher / K) + ws * sigmoid(score / K) + wr * (result + 1) / 2, K fitted
@@ -14,7 +14,7 @@ The next net of a published one: --init NET (the .nnue or .hnn file) starts from
 width, king-bucket scheme, head and threat features (hnn_file.py); scripts/pipeline.sh does this for the first
 generation.
 
-Threat features (threats.py, the JQT1THR1 trailer): one int8 row of Wt lanes per active attack (attacker and victim
+Threat features (threats.py, the CLOWNTH1 trailer): one int8 row of Wt lanes per active attack (attacker and victim
 pieces and squares), added into the first Wt lanes of the accumulator. A net of a file that has them trains them; --threats
 WT adds them, as zero rows (the net starts as it was), to a net without them (--init, or a new net).
 
@@ -282,7 +282,7 @@ class HNN(nn.Module):
 
     @torch.no_grad()
     def export(self, path):
-        """The JQHNNUE1 file of the weights (version 1 for the standard head, else 3), as src/hnn/hnnue.cpp reads it."""
+        """The CLOWNNN1 file of the weights (version 1 for the standard head, else 3), as src/hnn/hnnue.cpp reads it."""
         W, L1, L2, L2IN = self.W, self.L1, self.L2, self.L2IN
         w = self.folded_ft().detach()
         q = lambda t, s, lo, hi, dt: torch.clamp(torch.round(t * s), lo, hi).cpu().numpy().astype(dt)
@@ -366,11 +366,11 @@ def load_records_gpu(paths, max_records, keep_captures, dev, min_ply=0):
 
 
 # ---------------------------------------------------------------- teacher loading (an HNN net)
-HNN_MAGIC, JQNZ_MAGICS = b"JQHNNUE1", (b"JQHNNZ01", b"JQHNNL01")
+HNN_MAGIC, JQNZ_MAGICS = b"CLOWNNN1", (b"CLOWNNZ1", b"CLOWNNL1")
 
 
 def jqnz_decode(path):
-    """Decompress a JQHNNZ01 / JQHNNL01 net to a temporary .hnn with tools/hnn/jqnz_tool.
+    """Decompress a CLOWNNZ1 / CLOWNNL1 net to a temporary .hnn with tools/hnn/jqnz_tool.
     The tool is taken from $HNN_JQNZ_TOOL, from PATH, or compiled from tools/hnn/jqnz_tool.cpp ($CXX, default g++)."""
     import shutil, subprocess, tempfile
     here = Path(__file__).resolve().parent
@@ -408,7 +408,7 @@ def load_teacher(args, dev):
         return None
     magic = open(args.teacher, "rb").read(8)
     if magic not in JQNZ_MAGICS + (HNN_MAGIC,):
-        raise SystemExit(f"{args.teacher}: not an HNN net (JQHNNUE1, JQHNNL01, JQHNNZ01)")
+        raise SystemExit(f"{args.teacher}: not an HNN net (CLOWNNN1, CLOWNNL1, CLOWNNZ1)")
     path = jqnz_decode(args.teacher) if magic in JQNZ_MAGICS else args.teacher
     t = HnnTeacher(path, dev)
     print(f"teacher: HNN net {args.teacher}", flush=True)

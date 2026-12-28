@@ -36,7 +36,7 @@ bool load(const std::string& path, std::string* error) {
         return false;
     }
     if (!hnn::is_hnn_file(path)) {
-        if (error) *error = "not a network this engine reads (JQHNNUE1, JQHNNL01 or JQHNNZ01)";
+        if (error) *error = "not a network this engine reads (CLOWNNN1, CLOWNNL1 or CLOWNNZ1)";
         hnn::unload();
         return false;
     }

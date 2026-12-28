@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""The test network: a fixed HNN net (raw JQHNNUE1, width 256, king-bucket scheme 2, the standard head) made from
+"""The test network: a fixed HNN net (raw CLOWNNN1, width 256, king-bucket scheme 2, the standard head) made from
 a seeded generator, so that the bench signature does not depend on the published network.
 Its PSQT holds piece values and its other weights are small pseudo-random integers: it plays like a material
 counter with noise, which is enough to exercise every part of the evaluator and the search.
 
     python3 tests/testnet.py OUT.hnn             # writes the net and prints its sha256
-    python3 tests/testnet.py OUT.hnn --threats   # the same net with threat features (a JQT1THR1 trailer)
+    python3 tests/testnet.py OUT.hnn --threats   # the same net with threat features (a CLOWNTH1 trailer)
 
 With --threats the net also has the threat input features (src/hnn/threats.h): 91,521 int8 rows of 96 lanes, small
 pseudo-random values (a fixed block repeated, so that the file is quick to make). 96 lanes, not a multiple of 64 or
@@ -21,9 +21,9 @@ W, SCHEME, KB = 256, 2, 2
 NFEAT = KB * 16 * 90 + 30
 L1, L2, L2IN, NST = 16, 32, 32, 16
 VALUES = {2: 943, 3: 438, 4: 168, 5: 190, 6: 491, 7: 101, 8: 330}  # R N B A C P (as the trainer starts), face-down
-TESTNET_SHA256 = "a7c33205b3860763bc1ac12bd2ec5c2b887f3bd7eff705fcff12b7b6dc04fa2e"
+TESTNET_SHA256 = "6ab367832daf0f5a4950d1ad723eabac58c47e50c7a9d8394722b5bdcc172015"
 THR_DIMS, THR_WT, THR_BLOCK = 91521, 96, 997
-TESTNET_THREATS_SHA256 = "356d8669503137a073d6aa105189120ac2650b376ea9af7ecc71494e58b7c74a"
+TESTNET_THREATS_SHA256 = "83809ae9e6411c20b253857237dff5ccc4630812199609e9521467b6931be267"
 
 
 def lcg(seed):
@@ -40,7 +40,7 @@ def build():
         span = hi - lo + 1
         return [lo + next(g) % span for _ in range(n)]
 
-    out = [b"JQHNNUE1", struct.pack("<8I", 1, W, NFEAT, SCHEME, 16, NST, L1, L2)]
+    out = [b"CLOWNNN1", struct.pack("<8I", 1, W, NFEAT, SCHEME, 16, NST, L1, L2)]
     out.append(struct.pack(f"<{W}h", *ints(W, -20, 100)))
     out.append(struct.pack(f"<{NFEAT * W}h", *ints(NFEAT * W, -12, 12)))
     psqt = []
@@ -71,13 +71,13 @@ def build():
 
 
 def threat_trailer():
-    """"JQT1THR1", <4I dims Wt 0 0, then int8 rows dims x Wt: a block of THR_BLOCK pseudo-random values in [-8, 8]
+    """"CLOWNTH1", <4I dims Wt 0 0, then int8 rows dims x Wt: a block of THR_BLOCK pseudo-random values in [-8, 8]
     repeated (THR_BLOCK is prime, so each row starts at another place of the block)."""
     g = lcg(20261130)
     block = bytes((next(g) % 17 - 8) & 0xFF for _ in range(THR_BLOCK))
     n = THR_DIMS * THR_WT
     rows = (block * (n // THR_BLOCK + 1))[:n]
-    return b"JQT1THR1" + struct.pack("<4I", THR_DIMS, THR_WT, 0, 0) + rows
+    return b"CLOWNTH1" + struct.pack("<4I", THR_DIMS, THR_WT, 0, 0) + rows
 
 
 def main():

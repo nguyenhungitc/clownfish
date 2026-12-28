@@ -46,7 +46,7 @@ constexpr int PIECE_FEATS = 16 * NUM_SQ;  // per king bucket
 constexpr int URN_FEATS = 30;
 constexpr int URN_OFF[NUM_SLOTS] = {0, 2, 4, 6, 8, 10};
 constexpr int PIECE_VAL[NUM_SLOTS] = {943, 438, 168, 190, 491, 101};
-constexpr char MAGIC[8] = {'J', 'Q', 'H', 'N', 'N', 'U', 'E', '1'};
+constexpr char MAGIC[8] = {'C', 'L', 'O', 'W', 'N', 'N', 'N', '1'};
 constexpr int KB_OF_SCHEME[4] = {1, 3, 2, 6};
 
 struct FreeDel { void operator()(void* p) const { jq_aligned_free(p); } };
@@ -244,15 +244,15 @@ bool load_buffer(const uint8_t* data, std::size_t size, std::string* error) {
     const std::size_t headSz = v3 ? 4 * hL1 + std::size_t(W) * hL1 + 4 * hL2 + std::size_t(hL2) * hL2IN + 4 + hNO
                                   : 64 + std::size_t(W) * L1 + 128 + 1024 + 4 + 32;
     const std::size_t need = (v3 ? 56 : 40) + std::size_t(W) * 2 + std::size_t(nfeat) * W * 2 + std::size_t(nfeat) * NPSQT * 4 + NSTACKS * headSz;
-    int thrWt = 0;  // the optional threat trailer: "JQT1THR1", <4I dims Wt 0 0, int8 rows dims x Wt
+    int thrWt = 0;  // the optional threat trailer: "CLOWNTH1", <4I dims Wt 0 0, int8 rows dims x Wt
     if (buf.size() > need) {
         uint32_t th[4];
-        if (buf.size() < need + 24 || std::memcmp(buf.data() + need, "JQT1THR1", 8) != 0) return fail("HNN: unexpected file size");
+        if (buf.size() < need + 24 || std::memcmp(buf.data() + need, "CLOWNTH1", 8) != 0) return fail("HNN: unexpected file size");
         std::memcpy(th, buf.data() + need + 8, sizeof th);
         thr::init();
         if (th[0] != uint32_t(thr::DIMS) || th[1] == 0 || th[1] % 32 || int(th[1]) > W || th[2] || th[3])
-            return fail("HNN: bad JQT1 threat trailer header");
-        if (buf.size() != need + 24 + std::size_t(th[0]) * th[1]) return fail("HNN: JQT1 threat trailer size");
+            return fail("HNN: bad threat trailer header");
+        if (buf.size() != need + 24 + std::size_t(th[0]) * th[1]) return fail("HNN: threat trailer size");
         thrWt = int(th[1]);
     } else if (buf.size() != need) return fail("HNN: unexpected file size");
     std::unique_ptr<int8_t[], FreeDel> thrW;
