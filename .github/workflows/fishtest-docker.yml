@@ -25,7 +25,6 @@ on:
       - "tools/sprt.py"
       - "tools/jieqi/**"
       - "tools/native/**"
-      - "nets/clownfish.nnue"
       - ".github/workflows/fishtest-docker.yml"
   workflow_dispatch:
 

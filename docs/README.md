@@ -68,6 +68,6 @@ Steps 1–3 are enough for a playable bot. Only from step 4 on is a lot of compu
 ## Still to be decided
 
 - **Where the network lives.** Decided: under the ref `refs/assets/net` of this repository. `scripts/net.sh` asks no other
-  repository. The best network is also in git, `nets/clownfish.nnue`, which the build embeds in the engine.
+  repository; the build embeds the network it fetches.
 - **CI** runs on the branch `pro`, which is also the branch name here; the `BENCH_NODES` signatures and the perft numbers in
   `tools/check_all.sh` have to be updated.

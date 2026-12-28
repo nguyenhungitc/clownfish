@@ -7,10 +7,9 @@ sides are shuffled together: a piece belongs to the side of its colour once it
 is revealed, whoever moved it. [AUTHORS](AUTHORS) names the projects it is
 derived from.
 
-> **Under construction.** The engine's rules, FEN and UCI are those of clownfish
-> jieqi ([`docs/`](docs/README.md) has the rules and the roadmap). Its best
-> network so far is [`nets/clownfish.nnue`](nets/clownfish.nnue), which the build embeds
-> in the engine.
+> **Under construction.** The engine's rules, FEN and UCI are those of mixed
+> jieqi ([`docs/`](docs/README.md) has the rules and the roadmap). Its
+> [network](#network) is published apart from the code, and the build embeds it.
 
 It is written in C++20 and has:
 
@@ -57,9 +56,8 @@ decodes in about 0.1 s.
 The official network, `clownfish.nnue`, is published as the single file of the
 hidden git ref `refs/assets/net` of this repository (by
 `scripts/push_net.sh`), apart from the history of the code.
-`scripts/net.sh` fetches it to `nets/clownfish.nnue` (the copy in git,
-replaced when the ref holds another network; networks trained for jieqi do not
-fit this engine), where the checks, the tools, fishtest, the build (which
+`scripts/net.sh` fetches it to `nets/clownfish.nnue` (a local copy,
+ignored by git; networks trained for jieqi do not fit this engine), where the checks, the tools, fishtest, the build (which
 embeds it) and the release archive take it:
 
 ```sh
@@ -405,7 +403,7 @@ the urn unchanged, and moving one is a chance node with up to twelve outcomes.
   and mirrored like the other inputs: 91,521 inputs, of which a position has
   a few dozen. Each adds an int8 row into the first Wt accumulator lanes; a
   move changes a handful of them, generated from the bitboards before it.
-* Layers: inputs → W (768 for the published net, Wt 128) int16 accumulators and 16
+* Layers: inputs → W (256 for the published net) int16 accumulators and 16
   PSQT columns, the same weights for both perspectives, updated incrementally;
   the pairwise product of each half → W bytes; one of 16 layer stacks (by the
   number of pieces and whether any is face down): W → 16 → [square, clipped]

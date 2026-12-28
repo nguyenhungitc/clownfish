@@ -60,12 +60,7 @@ jobs:
             exit 1
           fi
           echo "sha256=$(sha256sum nets/clownfish.nnue | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
-          # net.sh takes the network of the ref, or keeps nets/clownfish.nnue of the checkout when there is none
-          if commit=$(git rev-parse --verify --quiet "$REF^{commit}"); then
-            echo "source=\`$REF\` at $commit" >> "$GITHUB_OUTPUT"
-          else
-            echo "source=\`nets/clownfish.nnue\` at $GITHUB_SHA" >> "$GITHUB_OUTPUT"
-          fi
+          echo "source=\`$REF\` at $(git rev-parse --verify "$REF^{commit}")" >> "$GITHUB_OUTPUT"
 
       - name: Tag
         id: tag

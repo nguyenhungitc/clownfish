@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# The check of a clean clone: fetch the network (scripts/net.sh) if one is published, build the engine and the referee, test the
-# engine's rules against the referee, and check perft, the bench signatures, invalid input, reproducible search,
+# The check of a clean clone: fetch the network (scripts/net.sh), build the engine and the referee, test the
+# engine's rules against the referee, and check perft, the bench signatures, the odds and mates of the search, invalid input, reproducible search,
 # random games, the network evaluator, the threat features and their incremental update, which network the engine
 # loads (EvalFile, the embedded one), pondering, the referee's library, the referee of mixed jieqi and the engine
 # against docs/rules_reference.py, refereed matches, the local board and the trainer.
@@ -72,11 +72,7 @@ perft() {
     echo "$out"
     echo "$out" | grep -q '^perft 1 50 ' && echo "$out" | grep -q '^perft 2 2488 ' && echo "$out" | grep -q '^perft 3 119436 '
 }
-network() {  # no network yet: the test network takes its place where one is needed
-    run sh scripts/net.sh || return 1
-    if [ -f "$NET" ]; then echo "net sha256 $(sha256sum "$NET" | cut -d' ' -f1)"; else echo "no published network"; fi
-}
-net() { if [ -f "$NET" ]; then echo "$NET"; else echo "$TESTNET"; fi; }
+network() { run sh scripts/net.sh --require && echo "net sha256 $(sha256sum "$NET" | cut -d' ' -f1)"; }
 bench() {  # the signatures with the test networks (without and with threat features), then the published network
     local out
     python3 tests/testnet.py "$TESTNET" || return 1
@@ -88,7 +84,6 @@ bench() {  # the signatures with the test networks (without and with threat feat
     echo "with threat features: $(echo "$out" | grep -E 'Nodes searched')"
     echo "$out" | grep -qx "Nodes searched: $BENCH_NODES_THREATS" ||
         { echo "the signature with threat features is not $BENCH_NODES_THREATS"; return 1; }
-    [ -f "$NET" ] || return 0
     out=$(printf 'setoption name EvalFile value %s\nbench\nquit\n' "$NET" | run "$BUILD/clownfish") || return 1
     echo "with nets/clownfish.nnue: $(echo "$out" | grep -E 'EvalFile|Nodes searched' | tr '\n' ' ')"
     echo "$out" | grep -q "EvalFile loaded" && echo "$out" | grep -q "Nodes searched"
@@ -104,20 +99,16 @@ invalid_input() { run python3 tests/invalid_input.py "$BUILD/clownfish"; }
 # random games with reveals and captures of face-down pieces, searched along the way
 random_games() { run python3 tests/random_games.py "$BUILD/clownfish" --games 4; }
 # the same searches give the same results after ucinewgame and in a new engine
-reprosearch() { run python3 tests/reprosearch.py "$BUILD/clownfish" --evalfile "$(net)"; }
+reprosearch() { run python3 tests/reprosearch.py "$BUILD/clownfish" --evalfile "$NET"; }
 # EvalFile first, then the embedded network (nets/clownfish.nnue, embedded by the build), else an error
-evalfile_smoke() {
-    if [ -f "$NET" ]; then run python3 tests/evalfile_smoke.py "$BUILD/clownfish" --net "$NET"
-    else run python3 tests/evalfile_smoke.py "$BUILD/clownfish"; fi
-}
+evalfile_smoke() { run python3 tests/evalfile_smoke.py "$BUILD/clownfish" --net "$NET"; }
 universal() {
     run cmake -S . -B "$BUILD/universal-bin" -DCMAKE_BUILD_TYPE=Release -DCLOWNFISH_UNIVERSAL=ON &&
     run cmake --build "$BUILD/universal-bin" -j "$JOBS" --target clownfish &&
     run python3 tests/universal_smoke.py "$BUILD/universal-bin/clownfish" &&
-    if [ -f "$NET" ]; then run python3 tests/evalfile_smoke.py "$BUILD/universal-bin/clownfish" --net "$NET"
-    else run python3 tests/evalfile_smoke.py "$BUILD/universal-bin/clownfish"; fi
+    run python3 tests/evalfile_smoke.py "$BUILD/universal-bin/clownfish" --net "$NET"
 }
-ponder_smoke() { run python3 tests/ponder_smoke.py "$BUILD/clownfish" "$(net)"; }
+ponder_smoke() { run python3 tests/ponder_smoke.py "$BUILD/clownfish" "$NET"; }
 referee_smoke() {  # the referee's Python side loads the library just built
     CLOWNFISH_NATIVE_LIBRARY="$BUILD/lib/libclownfish_rules.so" run python3 -c '
 import sys; sys.path.insert(0, "tools")

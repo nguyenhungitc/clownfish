@@ -35,9 +35,6 @@ for tc in ("nodes=500", "2+0.02"):
     check(f"a pair at {tc}", len(r["games"]) == 2 and faults == (0, 0, 0) and "MAX_PLIES" not in "".join(r["games"]),
           f"scores {r['scores']}")
 with tempfile.TemporaryDirectory(prefix="clownfish-fishtest-") as data:
-    nets = Path(data) / "nets"
-    nets.mkdir()
-    check("network of the checkout", B.checkout_net(nets) and B.is_network(nets / B.NET_NAME))
     root = B.__file__
     B.__file__ = str(Path(data) / "fishtest" / "builder.py")  # a clone without build/lib
     (Path(data) / "tools").symlink_to(ROOT / "tools")
