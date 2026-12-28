@@ -6,8 +6,8 @@ Welcome to the Clownfish project! Clownfish is a free UCI engine for **mixed jie
 ## About this project (please read)
 
 Clownfish was started by a Jieqi enthusiast who is **not a professional C++
-programmer** and who develops much of the code together with an AI assistant
-(Claude). That means:
+programmer** and who develops much of the code together with an AI assistant.
+That means:
 
 - The project has real ideas (chance nodes over the urn of face-down
   identities, urn features in the network, an independent rules referee), but
