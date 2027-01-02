@@ -27,7 +27,7 @@
 // Inside search, capturing a face-down piece never branches on its identity for the
 // same reason (the urn is left unchanged), while moving one is a chance node.
 //
-// Four notions of a move or a check are kept apart (docs/engine.md, section 3):
+// Four notions of a move or a check are kept apart (docs/engine.md, section 2):
 //   gen_moves()   the moves that follow the movement of the pieces. Leaving the king open is allowed.
 //   gen_legal()   those the rules accept: gen_moves() under the 10-move limit.
 //   safe(m)       the king of the mover cannot be taken after m (before the reveal).

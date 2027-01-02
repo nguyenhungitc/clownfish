@@ -95,7 +95,7 @@ private:
 };
 
 // Paths from the position when every face-down piece is the piece of its start square; taking a king ends a path and
-// the counters are ignored (docs/engine.md, section 6: 50 / 2,488 / 119,436).
+// the counters are ignored (docs/engine.md, section 2: 50 / 2,488 / 119,436).
 std::uint64_t perft_roles(const Position& position, int depth);
 
 enum class Reason : int { None, KingCaptured, Stalemate, PerpetualCheck, PerpetualChase, RepetitionLoss, Repetition,

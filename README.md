@@ -7,9 +7,8 @@ sides are shuffled together: a piece belongs to the side of its colour once it
 is revealed, whoever moved it. [AUTHORS](AUTHORS) names the projects it is
 derived from.
 
-> **Under construction.** The engine's rules, FEN and UCI are those of mixed
-> jieqi ([`docs/`](docs/README.md) has the rules and the roadmap). Its
-> [network](#network) is published apart from the code, and the build embeds it.
+[`docs/`](docs/README.md) has the full rules and the design of the engine. The
+[network](#network) is published apart from the code, and the build embeds it.
 
 It is written in C++20 and has:
 
@@ -385,8 +384,9 @@ the urn unchanged, and moving one is a chance node with up to twelve outcomes.
 * The rules in search are those of the referee: no legal move loses; at a
   repetition the side responsible for a perpetual check or, with
   `ChaseRule 1` (the default), a perpetual chase loses (a port of the
-  referee's chase classification); otherwise a repetition and the 80-ply
-  no-capture rule draw.
+  referee's chase classification); otherwise the side that just moved loses
+  if it still has face-down pieces, else the repetition is a draw. The 80-ply
+  rule draws.
 
 ### Network ([`src/hnn/`](src/hnn/))
 
@@ -410,7 +410,7 @@ the urn unchanged, and moving one is a chance node with up to twelve outcomes.
   30 → 32 → 1, with a skip from the 16th L1 output and the PSQT column of the
   stack. A version-3 file has another head (L1 16 or 32, L2 32 or 64, an
   optional squared L2).
-* The value is scaled by material and damped by the no-capture count inside
+* The value is scaled by material and damped by the quiet-move count inside
   the evaluator (the search's own `Rule40Div` shrink applies to the
   hand-written evaluation only). Kernels for AVX-512, AVX2, SSE and NEON;
   integer arithmetic (and the engine is compiled with `-ffp-contract=off`), so

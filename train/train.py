@@ -4,11 +4,11 @@
 The net: king-bucketed piece-square features + 30 urn thresholds (no face-down variant doubling), the head
 (pairwise FT product, 16 layer stacks by piece count x face-down pieces, W -> 16 -> [sqr, crelu] -> 32 -> 1 + skip,
 16-bucket PSQT, post-processing). Exported as a raw CLOWNNN1 file (best.hnn, last.hnn) that EvalFile takes as it is;
-tools/hnn/jqnz_tool z packs it into the smaller compressed .nnue.
+jqnz_tool z (built by CMake, build/jqnz_tool) packs it into the smaller compressed .nnue.
 
 Target in win-probability space: wt * sigmoid(teacher / K) + ws * sigmoid(score / K) + wr * (result + 1) / 2, K fitted
 on the data (--k to fix it). The teacher is optional (--wt 0): an HNN net with the standard head (.hnn, or a compressed
-.nnue, decoded with tools/hnn/jqnz_tool), evaluated exactly as the engine does (hnn_ref.py).
+.nnue, decoded with jqnz_tool), evaluated exactly as the engine does (hnn_ref.py).
 
 The next net of a published one: --init NET (the .nnue or .hnn file) starts from its weights exactly, with its own
 width, king-bucket scheme, head and threat features (hnn_file.py); scripts/pipeline.sh does this for the first
@@ -370,7 +370,7 @@ HNN_MAGIC, JQNZ_MAGICS = b"CLOWNNN1", (b"CLOWNNZ1", b"CLOWNNL1")
 
 
 def jqnz_decode(path):
-    """Decompress a CLOWNNZ1 / CLOWNNL1 net to a temporary .hnn with tools/hnn/jqnz_tool.
+    """Decompress a CLOWNNZ1 / CLOWNNL1 net to a temporary .hnn with jqnz_tool.
     The tool is taken from $HNN_JQNZ_TOOL, from PATH, or compiled from tools/hnn/jqnz_tool.cpp ($CXX, default g++)."""
     import shutil, subprocess, tempfile
     here = Path(__file__).resolve().parent

@@ -17,7 +17,7 @@
 The rest of this file is about training: `pipeline.sh` and `autotune.sh`.
 
 The **reference engine** ("ref-engine" in file names and messages) is another
-Jieqi engine, stronger than the current network, used as a teacher and a
+mixed jieqi engine, stronger than the current network, used as a teacher and a
 yardstick: any UCI engine that speaks Clownfish's FEN and move notation (a
 third-party engine, an older Clownfish build, ...). By default there is none (`REF_MODE=off`). The scripts never depend on
 which engine it is: switching to another one, or running without one
@@ -317,8 +317,8 @@ nohup scripts/autotune.sh --supervise --self --games 1300000 --nodes 20000 \
   >> autotune/supervise.log 2>&1 &
 ```
 
-A game gives about 77 records (8.6 KB of data), so 1 300 000 games are about
-100 million records and 11 GB in `data/`. Count the disk for `TRAIN_WINDOW`
+A game gives about 47 records (5.5 KB of data), so 1 300 000 games are about
+60 million records and 7 GB in `data/`. Count the disk for `TRAIN_WINDOW`
 generations of data (autotune.env, 4 by default). The more nodes per move,
 the slower the self-play: measure it with a small `--games` first.
 
@@ -337,7 +337,8 @@ scripts/autotune.sh --self --sprt-depth 10                         # depth 10 pe
 ```
 
 Without these the SPRT uses `MATCH_NODES`, `SPRT` and `MATCH_MAX_PAIRS` of
-pipeline.env (20000 nodes, `0 5`, 4000 pairs by default).
+pipeline.env (20000 nodes, `0 5` and 4000 pairs when they are not set there;
+`pipeline.env.example` sets 15000 pairs).
 
 **Changing a setting of a running loop.** The settings are kept and change
 only with a run, so stop it and start it again with just what changes; `0`

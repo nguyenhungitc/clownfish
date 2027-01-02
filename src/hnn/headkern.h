@@ -16,7 +16,7 @@
   along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-// Generic small head for CLOWNNN1 version-3 nets (arch experiments 2/3, 2026-10-28): W -> L1 (L1-1 + skip) ->
+// Generic small head for CLOWNNN1 version-3 nets: W -> L1 (L1-1 + skip) ->
 // [sqr, crelu] (padded to L2IN) -> L2 -> crelu [, sqr = (h*h)>>7 if SQ2] -> 1 + skip. Integer semantics identical to
 // nnkern::propagate for (16, 32, false); used only for version-3 files (version-1 nets keep the original kernel).
 #pragma once

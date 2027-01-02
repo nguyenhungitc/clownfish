@@ -20,8 +20,8 @@
 // thresholds) and the head of the SNN nets (pairwise FT product, layer stacks). Trained by train/train.py.
 //
 // Inputs per perspective P: KB king buckets x 16 piece kinds (own/opponent x K R N B A C P face-down) x 90 points,
-// oriented so that P's home rank is rank 0 (nnue::orient) and mirrored left-right when the bucket scheme says so,
-// plus 30 urn thresholds "urn[c][slot] >= j" (own colour first; nnue::urn_feature layout). No face-down variant
+// oriented so that P's home rank is rank 0 (orient in hnnue.cpp) and mirrored left-right when the bucket scheme says so,
+// plus 30 urn thresholds "urn[c][slot] >= j" (own colour first; urn_feat layout). No face-down variant
 // doubling: a move changes at most 2 + 1 + 1 inputs (from, captured, to, one urn threshold on a reveal); only
 // a king move that changes the king's bucket or mirror state refreshes that side (per-thread cache).
 // King bucket schemes (own king on the oriented palace, rank r = 0..2, file f = 3..5):
@@ -36,7 +36,7 @@
 // (make_delta) and applied with the move's piece-square changes (update); a refresh adds all active rows.
 //
 // File "CLOWNNN1": 8-byte magic, <8I version(1) W nfeat kbScheme npsqt(16) nstacks(16) l1(16) l2(32),
-// then int16 ftB[W], int16 ftW[nfeat][W], int32 psqt[nfeat][16], then 16 stacks exactly as JQSNNUE1; then, for a
+// then int16 ftB[W], int16 ftW[nfeat][W], int32 psqt[nfeat][16], then the 16 layer stacks (see load); then, for a
 // net with threat features, the trailer "CLOWNTH1", <4I dims (thr::DIMS) Wt 0 0, int8 rows[dims][Wt] (Wt a multiple
 // of 32 up to W).
 #pragma once
